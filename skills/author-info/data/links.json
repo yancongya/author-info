@@ -1,9 +1,43 @@
 {
-  "blog": "https://blog.yourwebsite.com",
-  "github": "https://github.com/yancongya",
-  "ae脚本市场": "https://aemarketplace.vercel.app/",
-  "rualive": "https://rualive.itycon.cn/",
-  "kbar中文站": "https://kbar.itycon.cn/",
-  "AE压缩图片": "https://yancongya.github.io/auto_tinify/",
-  "PSD批量处理器": "https://yancongya.github.io/PSD-Batch-Processor/"
+  "schema_version": "2.0",
+  "last_updated": "2025-01-01",
+  "note": "社交与主页链接。key 一律 snake_case 英文；display_name 为展示名。项目/作品见 projects.json。",
+  "links": {
+    "github": {
+      "url": "https://github.com/yancongya",
+      "display_name": "GitHub",
+      "category": "social",
+      "priority": 1
+    },
+    "bilibili": {
+      "url": "https://space.bilibili.com/100881808/",
+      "display_name": "B站",
+      "category": "social",
+      "priority": 2
+    },
+    "xiaohongshu": {
+      "url": "https://xhslink.com/m/9v4RK5HQzsc",
+      "display_name": "小红书",
+      "category": "social",
+      "priority": 3
+    },
+    "ae_marketplace": {
+      "url": "https://aemarketplace.vercel.app/",
+      "display_name": "AE脚本市场",
+      "category": "product",
+      "priority": 4
+    },
+    "rualive": {
+      "url": "https://rualive.itycon.cn/",
+      "display_name": "RuaLive",
+      "category": "product",
+      "priority": 5
+    },
+    "kbar_cn": {
+      "url": "https://kbar.itycon.cn/",
+      "display_name": "KBar中文站",
+      "category": "product",
+      "priority": 6
+    }
+  }
 }

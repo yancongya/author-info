@@ -1,0 +1,18 @@
+{
+  "schema_version": "2.0",
+  "last_updated": "2025-01-01",
+  "name": "烟囱鸭",
+  "name_en": "Tycon",
+  "bio": {
+    "zh": "一个做动画的",
+    "en": "An animator"
+  },
+  "email": "2655283737@qq.com",
+  "location": {
+    "zh": "广州, 中国",
+    "en": "Guangzhou, China"
+  },
+  "company": null,
+  "avatar": "data/resources/avatar.webp",
+  "avatar_fallback": "data/resources/avatar.png"
+}

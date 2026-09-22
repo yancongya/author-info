@@ -1,22 +1,29 @@
 {
-  "alipay": {
-    "enabled": true,
-    "qrcode": "resources/alipay-qrcode.jpg",
-    "url": "https://qr.alipay.com/your-code"
-  },
-  "wechat": {
-    "enabled": true,
-    "qrcode": "resources/wechat-qrcode.jpg",
-    "note": "请添加备注"
-  },
-  "afdian": {
-    "enabled": true,
-    "url": "https://ifdian.net/a/tycon"
-  },
-  "sponsor": {
-    "enabled": false,
-    "url": "https://github.com/sponsors/your-username",
-    "patreon": "https://www.patreon.com/your-username",
-    "ko-fi": "https://ko-fi.com/your-username"
+  "schema_version": "2.0",
+  "last_updated": "2025-01-01",
+  "note": "只展示 enabled 为 true 的项；按 priority 升序输出。qrcode 路径相对于 skill 根目录。",
+  "methods": {
+    "alipay": {
+      "enabled": true,
+      "priority": 1,
+      "display_name": "支付宝",
+      "display_name_en": "Alipay",
+      "qrcode": "data/resources/alipay-qrcode.jpg"
+    },
+    "wechat": {
+      "enabled": true,
+      "priority": 2,
+      "display_name": "微信",
+      "display_name_en": "WeChat",
+      "qrcode": "data/resources/wechat-qrcode.jpg",
+      "note": "请添加备注"
+    },
+    "afdian": {
+      "enabled": true,
+      "priority": 3,
+      "display_name": "爱发电",
+      "display_name_en": "Afdian",
+      "url": "https://ifdian.net/a/tycon"
+    }
   }
 }

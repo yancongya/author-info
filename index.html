@@ -1,0 +1,58 @@
+<!-- AI生成 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>author-info · 预览</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <p class="site-header__eyebrow">author-info skill</p>
+      <h1 class="site-header__title">作者信息预览</h1>
+      <p class="site-header__desc">
+        直读 <code>skills/author-info/data/*.json</code>，展示模板输出效果。改 JSON 后刷新即可。
+      </p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="status-title">
+      <h2 id="status-title">数据状态</h2>
+      <ul id="data-status" class="status-list" aria-live="polite"></ul>
+      <p id="data-error" class="error" hidden></p>
+    </section>
+
+    <section class="panel" aria-labelledby="card-title">
+      <h2 id="card-title">完整作者卡片 <span class="tag">author-card.md</span></h2>
+      <article id="author-card" class="author-card"></article>
+    </section>
+
+    <section class="panel" aria-labelledby="contact-title">
+      <h2 id="contact-title">落地页联系模块 <span class="tag">landing-contact.html</span></h2>
+      <div id="landing-contact" class="landing-mount"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="text-title">
+      <h2 id="text-title">纯文本名片 <span class="tag">text-card.md</span></h2>
+      <pre id="text-card" class="text-card"></pre>
+    </section>
+
+    <section class="panel" aria-labelledby="readme-title">
+      <h2 id="readme-title">README 作者区（Markdown 源） <span class="tag">readme-author.md</span></h2>
+      <pre id="readme-md" class="text-card"></pre>
+      <button type="button" id="copy-readme" class="btn">复制 Markdown</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>路径均相对 skill 根目录解析。仅供预览 author-info 输出，不是作者个人主页。</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

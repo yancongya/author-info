@@ -12,10 +12,23 @@
 
   <header class="site-header">
     <div class="site-header__inner">
-      <p class="site-header__eyebrow">author-info skill</p>
+      <div class="site-header__bar">
+        <p class="site-header__eyebrow">author-info skill</p>
+        <div class="preview-controls" role="toolbar" aria-label="预览控制">
+          <div class="seg" role="group" aria-label="语言">
+            <button type="button" class="seg__btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" class="seg__btn" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <div class="seg" role="group" aria-label="主题">
+            <button type="button" class="seg__btn is-active" data-theme="dark" aria-pressed="true">深色</button>
+            <button type="button" class="seg__btn" data-theme="light" aria-pressed="false">浅色</button>
+          </div>
+        </div>
+      </div>
       <h1 class="site-header__title">作者信息预览</h1>
       <p class="site-header__desc">
         直读 <code>skills/author-info/data/*.json</code>，展示模板输出效果。改 JSON 后刷新即可。
+        右上角可切换<strong>语言</strong>与<strong>主题</strong>，全部组件即时重渲染。
       </p>
     </div>
   </header>

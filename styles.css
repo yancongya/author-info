@@ -43,11 +43,57 @@ code {
 }
 
 .site-header__inner {
-  padding: 2.5rem 0 2rem;
+  padding: 1.5rem 0 1.5rem;
+}
+
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.preview-controls {
+  display: inline-flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.seg__btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.seg__btn:hover {
+  color: var(--ink);
+}
+
+.seg__btn.is-active {
+  background: var(--ink);
+  color: var(--panel);
+  font-weight: 600;
 }
 
 .site-header__eyebrow {
-  margin: 0 0 0.35rem;
+  margin: 0;
   font-size: 0.85rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -63,7 +109,7 @@ code {
 .site-header__desc {
   margin: 0;
   color: var(--muted);
-  max-width: 40rem;
+  max-width: 42rem;
 }
 
 .layout {
@@ -419,6 +465,54 @@ code {
 
 .landing-mount .author-contact {
   max-width: none;
+}
+
+/* 预览壳浅色/深色 */
+body.theme-light {
+  --bg: #f6f4f0;
+  --panel: #ffffff;
+  --ink: #1c1b19;
+  --muted: #5c574f;
+  --line: #e2ddd4;
+  --accent: #c45c26;
+  --accent-soft: #f3e2d7;
+}
+
+body.theme-dark {
+  --bg: #121212;
+  --panel: #1a1a1a;
+  --ink: #eceae6;
+  --muted: #a39e96;
+  --line: #2e2c29;
+  --accent: #e87d0d;
+  --accent-soft: #33291d;
+}
+
+body.theme-dark code {
+  color: var(--ink);
+}
+
+body.theme-dark .seg__btn.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+body.theme-dark .text-card {
+  background: #0b0b0c;
+  color: #f0f0f0;
+}
+
+body.theme-dark .about-launcher {
+  background: #222;
+}
+
+body.theme-dark .author-card {
+  background: linear-gradient(180deg, #1c1b19 0%, var(--panel) 40%);
+}
+
+body.theme-dark .ac-hero__avatar,
+body.theme-dark .ac-qr img {
+  background: #222;
 }
 
 @media (max-width: 560px) {

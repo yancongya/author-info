@@ -20,10 +20,15 @@
     return value[lang] || value.zh || value.en || "";
   }
 
+  function normalizeBase(base) {
+    if (!base) return "";
+    return String(base).replace(/\/+$/, "") + "/";
+  }
+
   function resolve(base, path) {
-    if (!path) return "";
+    if (!path) return normalizeBase(base);
     if (/^(https?:|data:|\/)/.test(path)) return path;
-    return (base || "").replace(/\/$/, "") + "/" + String(path).replace(/^\.\//, "");
+    return normalizeBase(base) + String(path).replace(/^\.\//, "");
   }
 
   function el(tag, className, attrs) {
@@ -76,8 +81,7 @@
   function mountCard(root, config, options) {
     var lang = (options.lang || (navigator.language || "zh")).toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
     var base = options.base || "";
-    var assetBase = resolve(options.assetBase || DEFAULT_ASSET_BASE, "");
-    if (assetBase && assetBase.slice(-1) !== "/") assetBase += "/";
+    var assetBase = normalizeBase(options.assetBase || DEFAULT_ASSET_BASE);
 
     var ed = config.email_display || {};
     var local = ed.local || "";

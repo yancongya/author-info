@@ -33,6 +33,14 @@ code {
 .site-header {
   border-bottom: 1px solid var(--line);
   background: var(--panel);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 8px 24px -18px rgba(0, 0, 0, 0.45);
+}
+
+.site-header--sticky .site-header__inner {
+  padding-bottom: 0.85rem;
 }
 
 .site-header__inner,
@@ -110,6 +118,89 @@ code {
   margin: 0;
   color: var(--muted);
   max-width: 42rem;
+}
+
+/* 板块 Tab */
+.preview-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.preview-tabs__btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.preview-tabs__btn:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.preview-tabs__btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.preview-tabs__btn--meta {
+  margin-left: auto;
+  opacity: 0.85;
+  font-size: 0.8rem;
+}
+
+/* 设计版本 Tab（可扩展） */
+.design-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  padding-bottom: 0.35rem;
+}
+
+.design-tabs__label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 0.2rem;
+}
+
+.design-tabs__btn {
+  appearance: none;
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.design-tabs__btn.is-active {
+  border-style: solid;
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.layout [data-tab-panel].is-hidden {
+  display: none;
 }
 
 .layout {

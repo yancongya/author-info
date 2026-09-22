@@ -40,6 +40,58 @@
         api.setTheme(theme);
       });
     });
+
+    bindPreviewTabs();
+    bindDesignTabs();
+  }
+
+  /** 板块 Tab：all=总览，其余只显示对应 panel */
+  function bindPreviewTabs() {
+    const buttons = document.querySelectorAll("[data-tab]");
+    const panels = document.querySelectorAll("[data-tab-panel]");
+    if (!buttons.length) return;
+
+    function apply(tab) {
+      buttons.forEach((b) => {
+        const on = b.getAttribute("data-tab") === tab;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      panels.forEach((p) => {
+        const id = p.getAttribute("data-tab-panel");
+        const visible = tab === "all" ? true : id === tab;
+        p.classList.toggle("is-hidden", !visible);
+      });
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => apply(btn.getAttribute("data-tab")));
+    });
+    apply("all");
+  }
+
+  /**
+   * 设计版本 Tab：data-design="a|b|…" 预留多套设计。
+   * body/html 上 data-preview-design，CSS/组件可据此分支。
+   */
+  function bindDesignTabs() {
+    const buttons = document.querySelectorAll("[data-design]");
+    if (!buttons.length) return;
+
+    function apply(design) {
+      buttons.forEach((b) => {
+        const on = b.getAttribute("data-design") === design;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.documentElement.setAttribute("data-preview-design", design);
+      document.body.setAttribute("data-preview-design", design);
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => apply(btn.getAttribute("data-design")));
+    });
+    apply("a");
   }
 
   if (copyBtn) {

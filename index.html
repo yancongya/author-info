@@ -1,6 +1,6 @@
 <!-- AI生成 -->
 <!DOCTYPE html>
-<html lang="zh-CN" data-ai-theme="dark">
+<html lang="zh-CN" data-ai-theme="dark" data-preview-design="a">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,11 +8,11 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="skills/author-info/components/interactive-card/interactive-card.css" />
   </head>
-  <body class="theme-dark">
+  <body class="theme-dark" data-preview-design="a">
 <p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p>
 
-    <!-- 整合壳：只负责排版与控件，内容全部来自组件 -->
-    <header class="site-header">
+    <!-- 吸顶壳：品牌 / 语言主题 / 板块 Tab / 设计 Tab（index 只整合，内容来自 parts） -->
+    <header class="site-header site-header--sticky">
       <div class="site-header__inner">
         <div class="site-header__bar">
           <p class="site-header__eyebrow">author-info skill</p>
@@ -31,42 +31,58 @@
         <p class="site-header__desc">
           <code>index.html</code> 只做整合；各板块是独立组件
           （<code>components/parts/*</code>），由 <code>AuthorInfo.compose()</code> 挂载。
-          右上角切换语言 / 主题即时重渲染。
+          顶栏固定跟随滚动，下方按<strong>板块 Tab</strong>切换；多套设计用<strong>设计 Tab</strong>扩展。
         </p>
+
+        <nav class="preview-tabs" aria-label="板块">
+          <button type="button" class="preview-tabs__btn is-active" data-tab="all" aria-selected="true">总览</button>
+          <button type="button" class="preview-tabs__btn" data-tab="interactive" aria-selected="false">交互卡</button>
+          <button type="button" class="preview-tabs__btn" data-tab="card" aria-selected="false">资料档案</button>
+          <button type="button" class="preview-tabs__btn" data-tab="footer" aria-selected="false">站点页脚</button>
+          <button type="button" class="preview-tabs__btn" data-tab="text" aria-selected="false">文本名片</button>
+          <button type="button" class="preview-tabs__btn" data-tab="readme" aria-selected="false">README</button>
+          <button type="button" class="preview-tabs__btn preview-tabs__btn--meta" data-tab="status" aria-selected="false">数据状态</button>
+        </nav>
+
+        <nav class="design-tabs" aria-label="设计版本">
+          <span class="design-tabs__label">设计</span>
+          <button type="button" class="design-tabs__btn is-active" data-design="a" aria-selected="true">A · 默认</button>
+          <!-- 预留：后续设计追加 data-design="b" 等，并用 body[data-preview-design] 分支 -->
+        </nav>
       </div>
     </header>
 
-    <main class="layout">
-      <section class="panel" aria-labelledby="status-title">
+    <main class="layout" id="preview-root">
+      <section class="panel" data-tab-panel="status" aria-labelledby="status-title">
         <h2 id="status-title">数据状态 <span class="tag">dataStatus</span></h2>
         <div data-ai-slot="status"></div>
         <p id="data-error" class="error" hidden></p>
       </section>
 
-      <section class="panel" aria-labelledby="interactive-title">
+      <section class="panel" data-tab-panel="interactive" aria-labelledby="interactive-title">
         <h2 id="interactive-title">导航栏交互作者卡 <span class="tag">interactivePreview</span></h2>
         <p class="hint">独立组件：悬停展开、邮箱分段、图标复制、书本循环社交。</p>
         <div data-ai-slot="interactive"></div>
       </section>
 
-      <section class="panel" aria-labelledby="card-title">
+      <section class="panel" data-tab-panel="card" aria-labelledby="card-title">
         <h2 id="card-title">完整作者卡片 · 资料档案 <span class="tag">authorCard</span></h2>
         <p class="hint">信息全集：身份表 + 链接 + 代表作 + 打赏。适合 About / Profile。</p>
         <div data-ai-slot="card" class="author-card-host"></div>
       </section>
 
-      <section class="panel" aria-labelledby="contact-title">
+      <section class="panel" data-tab-panel="footer" aria-labelledby="contact-title">
         <h2 id="contact-title">落地页联系模块 · 站点页脚 <span class="tag">landingFooter</span></h2>
         <p class="hint">标准页脚：品牌栏 + 探索 / 法律与联系 + 版权条（含法律弹窗）。</p>
         <div data-ai-slot="footer" class="landing-mount"></div>
       </section>
 
-      <section class="panel" aria-labelledby="text-title">
+      <section class="panel" data-tab-panel="text" aria-labelledby="text-title">
         <h2 id="text-title">纯文本名片 <span class="tag">textCard</span></h2>
         <div data-ai-slot="text"></div>
       </section>
 
-      <section class="panel" aria-labelledby="readme-title">
+      <section class="panel" data-tab-panel="readme" aria-labelledby="readme-title">
         <h2 id="readme-title">README 作者区（Markdown 源） <span class="tag">readmeAuthor</span></h2>
         <div data-ai-slot="readme" id="readme-source"></div>
         <button type="button" id="copy-readme" class="btn">复制 Markdown</button>
@@ -74,7 +90,7 @@
     </main>
 
     <footer class="site-footer">
-      <p>路径均相对 skill 根目录解析。index 仅整合；逻辑在 components/parts/。</p>
+      <p>路径均相对 skill 根目录解析。index 仅整合；逻辑在 components/parts/。顶栏吸顶 + 板块 Tab + 设计 Tab。</p>
     </footer>
 
     <!-- 组件（可按需裁剪） -->

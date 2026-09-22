@@ -161,113 +161,216 @@
     `;
   }
 
-  function renderLanding(profile, links, donate, lang) {
+  function renderLanding(profile, links, donate, lang, projects) {
     const name = profile.name || "";
     const bio = pickI18n(profile.bio, lang);
     const email = profile.email || "";
     const linkItems = sortedByPriority(links.links || {});
+    const projectItems = sortedByPriority((projects && projects.projects) || {});
     const methods = donateMethods(donate);
+    const logoLetter = (name || "?").trim().charAt(0) || "?";
+    const year = String(new Date().getFullYear());
+    const role = profile.company || (lang === "en" ? "Author" : "作者");
+    const tagline = lang === "en" ? "Author info, one JSON away." : "作者信息，一份 JSON 就够。";
+    const note =
+      lang === "en"
+        ? "Sourced from data/*.json · update those files, not chat memory."
+        : "信息以 data/*.json 为准 · 改数据文件，而不是对话记录。";
+    const stack = "author-info skill · JSON · templates";
 
-    const channels = linkItems
+    const explore = []
+      .concat(
+        linkItems.map((l) => ({
+          label: l.display_name || l.key,
+          url: l.url,
+        }))
+      )
+      .concat(
+        projectItems.map((p) => ({
+          label: p.name,
+          url: p.url,
+        }))
+      )
       .map(
-        (l) =>
-          `<li><a class="bp-channel" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
-            <span class="bp-channel__key">${escapeHtml(l.display_name || l.key)}</span>
-            <span class="bp-channel__val">${escapeHtml(l.url)}</span>
-          </a></li>`
+        (item) =>
+          `<a class="foot-link" href="${escapeHtml(item.url)}" target="_blank" rel="noreferrer"><span>${escapeHtml(
+            item.label
+          )}</span><i aria-hidden="true">↗</i></a>`
       )
       .join("");
 
-    const sponsorUrl = methods.filter((m) => m.url && !m.qrcode)[0];
-    const sponsorQr = methods.filter((m) => m.qrcode)[0];
-    let supportHtml = "";
-    if (sponsorUrl) {
-      supportHtml = `<a href="${escapeHtml(sponsorUrl.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-        sponsorUrl.display_name
-      )} →</a>`;
-    } else if (sponsorQr) {
-      supportHtml = `<span class="bp-support__qr">扫码支持 · ${escapeHtml(sponsorQr.display_name)}</span>`;
-    }
+    const contactLinks = [
+      `<button type="button" class="foot-link" data-legal-open="legal-privacy">隐私政策</button>`,
+      `<button type="button" class="foot-link" data-legal-open="legal-terms">服务条款</button>`,
+      `<a class="foot-link" href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>`,
+    ];
+    methods
+      .filter((m) => m.url && !m.qrcode)
+      .forEach((m) => {
+        contactLinks.push(
+          `<a class="foot-link" href="${escapeHtml(m.url)}" target="_blank" rel="noreferrer"><span>${escapeHtml(
+            m.display_name
+          )}</span><i aria-hidden="true">↗</i></a>`
+        );
+      });
+
+    const qrOnly = methods.filter((m) => m.qrcode && !m.url)[0];
+    const supportNote = qrOnly
+      ? `<p class="foot-support">扫码支持 · ${escapeHtml(qrOnly.display_name)}</p>`
+      : "";
 
     landingEl.innerHTML = `
-<section class="bp-contact" id="contact" aria-labelledby="bp-contact-title">
-  <header class="bp-contact__chrome">
-    <span class="bp-contact__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="bp-contact__index">CONTACT</span>
-    <span class="bp-contact__name">author-info</span>
-    <em class="bp-contact__tag">LANDING BAND</em>
-  </header>
-  <div class="bp-contact__body">
-    <div class="bp-contact__copy">
-      <p class="bp-eyebrow">Get in touch</p>
-      <h2 id="bp-contact-title">和 <em>${escapeHtml(name)}</em> 聊聊</h2>
-      <p class="bp-lead">${escapeHtml(bio)}</p>
-      <div class="bp-actions">
-        <a class="bp-btn bp-btn--primary" href="mailto:${escapeHtml(email)}">发邮件</a>
-        <a class="bp-btn" href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>
+<footer class="site-foot" id="contact">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand__head">
+          <span class="foot-logo" aria-hidden="true">
+            <svg class="foot-logo__mark" viewBox="0 0 32 32">
+              <defs>
+                <linearGradient id="footMark" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F39A35"></stop>
+                  <stop offset="100%" stop-color="#E87D0D"></stop>
+                </linearGradient>
+              </defs>
+              <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#footMark)"></rect>
+              <text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">${escapeHtml(
+                logoLetter
+              )}</text>
+            </svg>
+          </span>
+          <div class="foot-brand__title">
+            <strong>${escapeHtml(name)}</strong>
+            <span class="foot-brand__role">${escapeHtml(role)}</span>
+          </div>
+        </div>
+        <p class="foot-brand__lead">${escapeHtml(bio)}<br>${escapeHtml(tagline)}</p>
+        <p class="foot-dim">${escapeHtml(note)}</p>
       </div>
+      <nav class="foot-col" aria-label="探索">
+        <b>探索</b>
+        <div class="foot-col__list">${explore}</div>
+      </nav>
+      <nav class="foot-col" aria-label="法律与联系">
+        <b>法律与联系</b>
+        <div class="foot-col__list">${contactLinks.join("")}</div>
+        ${supportNote}
+      </nav>
     </div>
-    <aside class="bp-contact__side" aria-label="社交与支持">
-      <p class="bp-side__label">Channels</p>
-      <ul class="bp-channels">${channels}</ul>
-      ${
-        supportHtml
-          ? `<p class="bp-side__label">Support</p><p class="bp-support">${supportHtml}</p>`
-          : ""
-      }
-    </aside>
+    <div class="foot-bar">
+      <span>© ${escapeHtml(year)} ${escapeHtml(name)}. All rights reserved.</span>
+      <span class="mono">Built with ${escapeHtml(stack)}</span>
+    </div>
   </div>
-  <footer class="bp-contact__foot">
-    <p class="mono">${escapeHtml(name)} · ${escapeHtml(email)}</p>
-    <p class="bp-contact__note">原始工程，不出本机 · 以 data/*.json 为准</p>
-  </footer>
-</section>
+</footer>
+<div class="legal-modals">${window.__legalHtml || ""}</div>
 <style>
-  .bp-contact{--bp-bg-deep:#0f0f0f;--bp-bg:#151515;--bp-panel:#1e1e1e;--bp-border:#2e2e2e;--bp-border-strong:#4a4a4a;
-    --bp-ink:#d6d6d6;--bp-ink-bright:#f0f0f0;--bp-muted:#a4a4a4;--bp-faint:#858585;
-    --bp-accent:#e87d0d;--bp-accent-warm:#f39a35;--bp-radius:4px;
+  .landing-mount .site-foot{
+    --bp-band-deep:#101010;--bp-border:#2a2a2a;--bp-accent:#e87d0d;--bp-accent-warm:#f39a35;
+    --bp-accent-edge:#76501f;--bp-ink-bright:#f3f3f3;--bp-muted:#a8a8a8;--bp-faint:#6f6f6f;
     --bp-mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",monospace;
-    font-family:var(--sans);color:var(--bp-ink);background:var(--bp-bg-deep);
-    border:1px solid var(--bp-border);border-radius:var(--bp-radius);overflow:hidden}
-  .bp-contact__chrome{display:flex;align-items:center;gap:12px;padding:11px 20px;border-bottom:1px solid var(--bp-border);background:rgba(40,40,40,.55);user-select:none}
-  .bp-contact__dots{display:inline-flex;gap:4px;margin-right:4px}
-  .bp-contact__dots i{width:7px;height:7px;border-radius:2px;background:#3d3d3d}
-  .bp-contact__dots i:first-child{background:var(--bp-accent)}
-  .bp-contact__index{color:var(--bp-accent);font-family:var(--bp-mono);font-size:10px;letter-spacing:.14em}
-  .bp-contact__name{color:var(--bp-ink-bright);font-size:12.5px;font-weight:600}
-  .bp-contact__tag{margin-left:auto;color:var(--bp-faint);font-family:var(--bp-mono);font-size:9px;font-style:normal;letter-spacing:.12em;text-transform:uppercase}
-  .bp-contact__body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px 36px;padding:32px 28px 28px}
-  .bp-eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--bp-faint);font-family:var(--bp-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
-  .bp-eyebrow::before{content:"";width:22px;height:1px;background:var(--bp-accent)}
-  .bp-contact h2{margin:0 0 14px;color:var(--bp-ink-bright);font-size:clamp(1.5rem,2.4vw,2rem);font-weight:700;line-height:1.22;letter-spacing:-.022em}
-  .bp-contact h2 em{font-style:normal;color:var(--bp-accent)}
-  .bp-lead{margin:0 0 24px;max-width:42ch;color:var(--bp-muted);font-size:15px;line-height:1.68}
-  .bp-actions{display:flex;flex-wrap:wrap;gap:10px}
-  .bp-btn{display:inline-flex;align-items:center;height:42px;padding:0 20px;border:1px solid var(--bp-border-strong);border-radius:var(--bp-radius);background:#1a1a1a;color:var(--bp-ink);font-size:14px;text-decoration:none;transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
-  .bp-btn:hover{background:#1b1b1b;border-color:#5c5c5c;transform:translateY(-1px)}
-  .bp-btn--primary{border-color:var(--bp-accent);background:var(--bp-accent);color:#fff;font-weight:600}
-  .bp-btn--primary:hover{background:#f08a1a;border-color:#f08a1a}
-  .bp-contact__side{min-width:0;padding:18px;border:1px solid var(--bp-border);border-radius:var(--bp-radius);background:var(--bp-panel)}
-  .bp-side__label{margin:0 0 12px;color:var(--bp-faint);font-family:var(--bp-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase}
-  .bp-side__label+.bp-side__label,.bp-support{margin-top:18px}
-  .bp-channels{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--bp-border);border:1px solid var(--bp-border);border-radius:var(--bp-radius);overflow:hidden}
-  .bp-channel{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 12px;background:var(--bp-bg);color:inherit;text-decoration:none;font-family:var(--bp-mono);font-size:11px}
-  .bp-channel:hover{background:#1b1b1b}
-  .bp-channel__key{color:var(--bp-accent-warm)}
-  .bp-channel__val{color:var(--bp-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bp-support{margin:0;font-family:var(--bp-mono);font-size:12px}
-  .bp-support a{color:var(--bp-accent-warm);text-decoration:none}
-  .bp-support__qr{color:var(--bp-faint)}
-  .bp-contact__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:14px 20px 18px;border-top:1px solid var(--bp-border);color:var(--bp-faint);font-size:12px}
-  .bp-contact__foot .mono{margin:0;font-family:var(--bp-mono);font-size:11px}
-  .bp-contact__note{margin:0}
-  @media (max-width:720px){
-    .bp-contact__body{grid-template-columns:1fr;padding:24px 18px}
-    .bp-actions{flex-direction:column}
-    .bp-btn{justify-content:center}
-    .bp-contact__tag{display:none}
+    padding:42px 0 28px;border-top:2px solid var(--bp-accent-edge);border-radius:0 0 12px 12px;
+    background:radial-gradient(ellipse 55% 70% at 8% 0%, rgba(232,125,13,.07), transparent 55%), #101010;
+    color:var(--bp-faint);font-family:var(--sans);font-size:13px;line-height:1.7;
+  }
+  .landing-mount .site-foot .wrap{width:100%;margin-inline:auto;padding:0 22px}
+  .landing-mount .site-foot p{margin:0 0 10px}
+  .landing-mount .foot-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1fr);gap:48px 40px;padding:8px 0 28px;align-items:start}
+  .landing-mount .foot-brand__head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .landing-mount .foot-logo{display:inline-grid;place-items:center}
+  .landing-mount .foot-logo__mark{width:36px;height:36px;display:block;filter:drop-shadow(0 6px 14px rgba(232,125,13,.25))}
+  .landing-mount .foot-brand__title{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .landing-mount .foot-brand__title strong{color:var(--bp-ink-bright);font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  .landing-mount .foot-brand__role{color:var(--bp-accent-warm);font-family:var(--bp-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+  .landing-mount .foot-brand__lead{margin:0 0 12px;max-width:36ch;color:var(--bp-muted);font-size:13.5px;line-height:1.75}
+  .landing-mount .foot-dim{margin:0;padding-left:12px;border-left:2px solid var(--bp-accent-edge);color:var(--bp-faint);font-size:12px;line-height:1.65;max-width:40ch}
+  .landing-mount .foot-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .landing-mount .foot-col>b{color:var(--bp-ink-bright);font-family:var(--bp-mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .landing-mount .foot-col__list{display:flex;flex-direction:column;gap:2px}
+  .landing-mount .foot-link{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:18rem;border:0;border-radius:4px;background:transparent;padding:7px 8px;margin:0 -8px;color:var(--bp-muted);font:inherit;font-size:13.5px;text-align:left;text-decoration:none;cursor:pointer;transition:color .15s ease,background-color .15s ease}
+  .landing-mount .foot-link i{font-style:normal;font-family:var(--bp-mono);font-size:11px;color:var(--bp-faint);opacity:.55;transition:color .15s ease,opacity .15s ease,transform .15s ease}
+  .landing-mount .foot-link:hover{color:var(--bp-ink-bright);background:rgba(232,125,13,.06)}
+  .landing-mount .foot-link:hover i{color:var(--bp-accent-warm);opacity:1;transform:translate(1px,-1px)}
+  .landing-mount .foot-support{margin:4px 0 0;color:var(--bp-faint);font-family:var(--bp-mono);font-size:11px}
+  .landing-mount .foot-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0 8px;border-top:1px solid var(--bp-border);color:var(--bp-faint);font-size:12.5px}
+  .landing-mount .foot-bar .mono{font-family:var(--bp-mono);font-size:11.5px;letter-spacing:.02em}
+  .landing-mount .legal-modal{border:1px solid #4a4a4a;border-radius:4px;background:#1e1e1e;color:#d6d6d6;width:min(92vw,620px);padding:0;box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}
+  .landing-mount .legal-modal::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+  .landing-mount .legal-modal__head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #2e2e2e;background:rgba(40,40,40,.55)}
+  .landing-mount .legal-modal__head b{color:#f0f0f0;font-size:15px}
+  .landing-mount .legal-modal__close{border:1px solid #3a3a3a;border-radius:2px;background:transparent;color:#a4a4a4;width:26px;height:26px;cursor:pointer;font-size:11px}
+  .landing-mount .legal-modal__close:hover{color:#f0f0f0;border-color:#4a4a4a}
+  .landing-mount .legal__body{padding:4px 18px 20px;max-height:62vh;overflow-y:auto}
+  .landing-mount .legal__body h4{margin:15px 0 6px;color:#f0f0f0;font-size:13px;font-weight:600}
+  .landing-mount .legal__body p{margin:0 0 8px;color:#a4a4a4;font-size:12.5px;line-height:1.78}
+  .landing-mount .legal__body a{color:#f39a35}
+  .landing-mount .legal__date{margin:0;padding-top:10px;color:#858585;font-family:var(--bp-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+  @media (max-width:860px){
+    .landing-mount .foot-grid{grid-template-columns:minmax(0,1fr);gap:28px;padding:4px 0 22px}
+    .landing-mount .foot-link{max-width:none}
+    .landing-mount .foot-bar{flex-direction:column;align-items:flex-start;gap:6px}
   }
 </style>
+    `;
+
+    wireLegalModals(landingEl);
+  }
+
+  function wireLegalModals(root) {
+    root.querySelectorAll("[data-legal-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dlg = document.getElementById(btn.getAttribute("data-legal-open"));
+        if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+      });
+    });
+    root.querySelectorAll("dialog.legal-modal").forEach((dlg) => {
+      dlg.querySelector(".legal-modal__close")?.addEventListener("click", () => dlg.close());
+    });
+  }
+
+  function renderLegalFromData(legal) {
+    const product = legal.product_name || "";
+    const email = legal.contact_email || "";
+    const date = legal.effective_date || "";
+
+    function block(doc) {
+      return (doc.sections || [])
+        .map((s) => {
+          const h = pickI18n(s.heading, "zh");
+          const b = pickI18n(s.body, "zh")
+            .replace(/\{\{product_name\}\}/g, escapeHtml(product))
+            .replace(/\{\{contact_email\}\}/g, escapeHtml(email));
+          return `<h4>${escapeHtml(h)}</h4><p>${b}</p>`;
+        })
+        .join("");
+    }
+
+    const privacyTitle = pickI18n(legal.privacy && legal.privacy.title, "zh") || "隐私政策";
+    const termsTitle = pickI18n(legal.terms && legal.terms.title, "zh") || "服务条款";
+    const contactLine = `如需隐私相关协助，请联系 <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>。`;
+
+    window.__legalHtml = `
+      <dialog class="legal-modal" id="legal-privacy">
+        <header class="legal-modal__head">
+          <b>${escapeHtml(privacyTitle)}</b>
+          <button type="button" class="legal-modal__close" aria-label="关闭">✕</button>
+        </header>
+        <div class="legal__body">
+          ${block(legal.privacy || {})}
+          <p>${contactLine}</p>
+          <p class="legal__date">生效日期：${escapeHtml(date)}</p>
+        </div>
+      </dialog>
+      <dialog class="legal-modal" id="legal-terms">
+        <header class="legal-modal__head">
+          <b>${escapeHtml(termsTitle)}</b>
+          <button type="button" class="legal-modal__close" aria-label="关闭">✕</button>
+        </header>
+        <div class="legal__body">
+          ${block(legal.terms || {})}
+          <p class="legal__date">生效日期：${escapeHtml(date)}</p>
+        </div>
+      </dialog>
     `;
   }
 
@@ -394,13 +497,16 @@
   async function main() {
     const status = [];
     try {
-      const [profile, links, donate, projects, card] = await Promise.all([
+      const [profile, links, donate, projects, card, legal] = await Promise.all([
         loadJson("profile.json"),
         loadJson("links.json"),
         loadJson("donate.json"),
         loadJson("projects.json"),
         loadJson("card.json"),
+        loadJson("legal.json"),
       ]);
+      window.__projects = projects;
+      renderLegalFromData(legal || {});
 
       const files = [
         ["profile.json", profile],
@@ -408,6 +514,7 @@
         ["donate.json", donate],
         ["projects.json", projects],
         ["card.json", card],
+        ["legal.json", legal],
       ];
       files.forEach(([name, data]) => {
         status.push({ ok: true, label: name, detail: "已加载 · last_updated " + (data.last_updated || "—") });
@@ -425,7 +532,7 @@
 
       const lang = (navigator.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en";
       renderCard(profile, links, projects, donate, lang);
-      renderLanding(profile, links, donate, lang);
+      renderLanding(profile, links, donate, lang, projects);
       renderTextCard(profile, links, projects, donate, lang);
       renderReadme(profile, links, projects, donate, lang);
       mountInteractiveCards(card, lang);

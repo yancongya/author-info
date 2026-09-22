@@ -408,7 +408,15 @@ code {
   margin: 0;
 }
 
-/* landing-contact template mount */
+.landing-mount {
+  margin-inline: -0.25rem;
+}
+
+.landing-mount .site-foot {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
 .landing-mount .author-contact {
   max-width: none;
 }

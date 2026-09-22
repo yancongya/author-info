@@ -46,11 +46,11 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 
 1. 确认 skill 根目录，读取所需 JSON。
 2. 选择模板或格式：
-   - 纯文本名片 → `templates/text-card.md`
-   - README 作者区 + 打赏 → `templates/readme-author.md`
+   - 纯文本名片 → `templates/text-card.md`（聊天/纯文本）
+   - README 作者区 + 打赏 → `templates/readme-author.md`（文档署名区）
    - 仅打赏区块 → `templates/donate-block.md`
-   - 落地页联系模块（HTML）→ `templates/landing-contact.html`
-   - 完整作者卡片 → `templates/author-card.md`
+   - 完整作者卡片 → `templates/author-card.md`（**资料档案**：身份/链接/项目/打赏全量，适合 About/Profile）
+   - 落地页联系模块（HTML）→ `templates/landing-contact.html`（**转化联系条**：风格对齐 BlendProof landing——深灰壳/橙强调/chrome 条/mono 渠道；一句话 + 邮件 CTA + 社交，**不含项目/长 bio**）
 3. 用 JSON 中的**当前值**填充模板占位符（`{{...}}`），删掉未用到的可选块。
 4. 交付时注明数据来源文件；不要在结果里保留 `{{` 占位符。
 5. 若用户要**网页导航栏交互作者卡**，不要重写 UI：直接复用 `components/interactive-card/`（见下节）。
@@ -73,8 +73,11 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 |------|------|
 | 聊天里快速回答 | 纯文本 / Markdown 列表 |
 | README / 文档 | Markdown（表格或模板） |
-| 网页 / 落地页 | HTML 片段 |
-| 需要头像/收款码 | Markdown 图片嵌入或 HTML `<img>` |
+| 网页 / 落地页 contact 转化条 | HTML 片段 | **`landing-contact`** |
+| 独立 About / Profile / 作者档案 | Markdown 资料卡 | **`author-card`** |
+| 需要头像/收款码 | Markdown 图片嵌入或 HTML `<img>` | 对应模板 |
+
+**author-card vs landing-contact**：前者是「作者档案」（信息全、可独立成页，含项目，暖纸质感资料表）；后者是「联系转化条」（BlendProof 风深灰技术壳 + 橙 CTA，一屏联系，不列项目）。不要混用。
 
 图片嵌入时路径保持 skill 相对路径；若输出目标不在 skill 内，提醒用户复制 `data/resources/` 或改为绝对/自托管路径。
 
@@ -132,15 +135,16 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 4. 同步更新 `last_updated`（`YYYY-MM-DD`）。
 5. 若同一 URL 曾在多文件出现，只保留权威处（链接 → `links.json`，打赏 → `donate.json`）。
 
-## 完整作者卡片（一键）
+## 完整作者卡片（资料档案）
 
-用户要「完整作者介绍 / 作者卡片」时，使用 `templates/author-card.md`，包含：
+用户要「完整作者介绍 / 作者卡片 / 作者档案」时，使用 `templates/author-card.md`：
 
-- 头像
-- 姓名 + 简介 + 邮箱 + 所在地
-- 社交链接（`links.json`）
-- 代表作（`projects.json`）
+- 资料表：头像、昵称、简介、邮箱、所在地、公司
+- 链接（`links.json`）
+- **代表作**（`projects.json`，含简介）
 - 打赏区块（`donate.json` 中 enabled 项）
+
+落地页只要联系转化时，**不要用这套**，改用 `landing-contact.html`。
 
 ## 错误处理
 
@@ -159,9 +163,9 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 | 获取作者基本信息 | 读 `profile.json`，纯文本/Markdown |
 | 作者的 GitHub 是什么 | 读 `links.json`，给出 github 链接 |
 | 在 README 里加作者区和打赏 | 读全部数据，套 `readme-author.md` |
-| 生成落地页联系方式模块 | 套 `landing-contact.html` |
+| 生成落地页联系方式模块 / 页尾联系条 | 套 `landing-contact.html`（CTA 条，不要加项目） |
 | 如何打赏作者 | 读 `donate.json`，只列 enabled 项 |
-| 生成完整作者介绍 | 套 `author-card.md` |
+| 生成完整作者介绍 / 作者档案 | 套 `author-card.md`（含项目与打赏） |
 | 把导航栏作者卡嵌到我的网页 | 复用 `components/interactive-card/` + `card.json` |
 | 更新我的支付宝二维码 | 指导改 `donate.json` + 替换资源图 |
 | 作者有哪些项目 | 读 `projects.json` |

@@ -130,127 +130,199 @@ code {
   color: #a33b2b;
 }
 
+/* 资料档案卡 author-card */
 .author-card {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.25rem 1.35rem 1rem;
+  background: linear-gradient(180deg, #fbfaf8 0%, var(--panel) 40%);
 }
 
-.author-card__head {
+.ac-hero {
   display: flex;
   gap: 1rem;
   align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
 }
 
-.author-card__avatar {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
+.ac-hero__avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
   object-fit: cover;
   background: var(--bg);
   border: 1px solid var(--line);
+  box-shadow: 4px 4px 0 var(--accent-soft);
 }
 
-.author-card__name {
-  margin: 0 0 0.25rem;
+.ac-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.ac-hero__name {
+  margin: 0 0 0.3rem;
   font-size: 1.35rem;
 }
 
-.author-card__bio {
+.ac-hero__bio {
   margin: 0;
   color: var(--muted);
 }
 
-.author-card__meta {
+.ac-facts {
   margin: 0;
   display: grid;
-  gap: 0.25rem;
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-
-.author-card__meta a {
-  color: var(--accent);
-}
-
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
   gap: 0.45rem;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  text-decoration: none;
-  color: inherit;
-  font-size: 0.9rem;
-  background: var(--bg);
+.ac-facts__row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.75rem;
+  font-size: 0.95rem;
 }
 
-.chip:hover {
-  border-color: var(--accent);
+.ac-facts__row dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-top: 0.15rem;
+}
+
+.ac-facts__row dd {
+  margin: 0;
+}
+
+.ac-facts__row a {
   color: var(--accent);
 }
 
-.subhead {
-  margin: 0 0 0.5rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
+.ac-section__title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
+  font-weight: 650;
 }
 
-.project-list {
+.ac-links {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.35rem;
 }
 
-.project-list a {
+.ac-fact__link {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.ac-fact__label {
+  color: var(--muted);
+}
+
+.ac-fact__link a {
   color: var(--ink);
-  font-weight: 600;
   text-decoration: none;
+  word-break: break-all;
 }
 
-.project-list a:hover {
+.ac-fact__link a:hover {
   color: var(--accent);
 }
 
-.project-list p {
+.ac-projects {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.ac-project__name {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.ac-project__name:hover {
+  color: var(--accent);
+}
+
+.ac-project__desc {
   margin: 0.15rem 0 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.donate-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+.ac-section--donate {
+  padding-top: 0.25rem;
 }
 
-.donate-item {
+.ac-donate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  align-items: flex-start;
+}
+
+.ac-donate__qr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.ac-qr {
   margin: 0;
   text-align: center;
 }
 
-.donate-item img {
-  width: 120px;
-  height: 120px;
+.ac-qr img {
+  width: 112px;
+  height: 112px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--bg);
 }
 
-.donate-item figcaption {
+.ac-qr figcaption {
   margin-top: 0.3rem;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--muted);
+}
+
+.ac-donate__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ac-donate-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 550;
+}
+
+.ac-foot {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
 }
 
 .text-card {

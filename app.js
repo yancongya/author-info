@@ -68,6 +68,7 @@
 
   function renderCard(profile, links, projects, donate, lang) {
     const name = profile.name || "";
+    const nameEn = profile.name_en ? ` / ${profile.name_en}` : "";
     const bio = pickI18n(profile.bio, lang);
     const location = pickI18n(profile.location, lang);
     const avatar = resolveAsset(profile.avatar || profile.avatar_fallback);
@@ -75,147 +76,197 @@
     const projectItems = sortedByPriority(projects.projects || {});
     const methods = donateMethods(donate);
 
-    const linkChips = linkItems
+    const linkRows = linkItems
       .map(
         (l) =>
-          `<a class="chip" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+          `<li class="ac-fact__link"><span class="ac-fact__label">${escapeHtml(
             l.display_name || l.key
-          )}</a>`
+          )}</span><a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+            l.url
+          )}</a></li>`
       )
       .join("");
 
     const projectHtml = projectItems
       .map((p) => {
         const desc = pickI18n(p.description, lang);
-        return `<li><a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+        return `<li class="ac-project">
+          <a class="ac-project__name" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
           p.name
-        )}</a>${desc ? `<p>${escapeHtml(desc)}</p>` : ""}</li>`;
+        )}</a>
+          ${desc ? `<p class="ac-project__desc">${escapeHtml(desc)}</p>` : ""}
+        </li>`;
       })
       .join("");
 
-    const donateHtml = methods
-      .map((m) => {
-        if (m.qrcode) {
-          return `<figure class="donate-item"><img src="${escapeHtml(resolveAsset(m.qrcode))}" alt="${escapeHtml(
+    const qrItems = methods.filter((m) => m.qrcode);
+    const urlItems = methods.filter((m) => m.url && !m.qrcode);
+    const donateQr = qrItems
+      .map(
+        (m) =>
+          `<figure class="ac-qr"><img src="${escapeHtml(resolveAsset(m.qrcode))}" alt="${escapeHtml(
             m.display_name
-          )} 收款码" width="120" height="120" /><figcaption>${escapeHtml(m.display_name)}</figcaption></figure>`;
-        }
-        return `<a class="chip" href="${escapeHtml(m.url || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-          m.display_name
-        )}</a>`;
-      })
+          )}" width="112" height="112" /><figcaption>${escapeHtml(m.display_name)}</figcaption></figure>`
+      )
+      .join("");
+    const donateUrl = urlItems
+      .map(
+        (m) =>
+          `<a class="ac-donate-link" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+            m.display_name
+          )}</a>`
+      )
       .join("");
 
     cardEl.innerHTML = `
-      <div class="author-card__head">
-        <img class="author-card__avatar" src="${escapeHtml(avatar)}" width="88" height="88" alt="${escapeHtml(name)}" />
-        <div>
-          <h3 class="author-card__name">${escapeHtml(name)}</h3>
-          <p class="author-card__bio">${escapeHtml(bio)}</p>
+      <header class="ac-hero">
+        <img class="ac-hero__avatar" src="${escapeHtml(avatar)}" width="96" height="96" alt="${escapeHtml(name)}" />
+        <div class="ac-hero__text">
+          <p class="ac-eyebrow">作者档案</p>
+          <h3 class="ac-hero__name">${escapeHtml(name)}${escapeHtml(nameEn)}</h3>
+          <p class="ac-hero__bio">${escapeHtml(bio)}</p>
         </div>
-      </div>
-      <div class="author-card__meta">
-        <span>邮箱：<a href="mailto:${escapeHtml(profile.email || "")}">${escapeHtml(profile.email || "—")}</a></span>
-        <span>所在地：${escapeHtml(location || "—")}</span>
-        ${profile.company ? `<span>公司：${escapeHtml(profile.company)}</span>` : ""}
-      </div>
-      <div>
-        <p class="subhead">链接</p>
-        <div class="chip-row">${linkChips || "<span>暂无</span>"}</div>
-      </div>
-      <div>
-        <p class="subhead">项目</p>
-        <ul class="project-list">${projectHtml || "<li>暂无</li>"}</ul>
-      </div>
-      <div>
-        <p class="subhead">支持作者</p>
-        <div class="donate-row">${donateHtml || "<span>当前未开启打赏</span>"}</div>
-      </div>
+      </header>
+
+      <dl class="ac-facts">
+        <div class="ac-facts__row"><dt>邮箱</dt><dd><a href="mailto:${escapeHtml(
+          profile.email || ""
+        )}">${escapeHtml(profile.email || "—")}</a></dd></div>
+        <div class="ac-facts__row"><dt>所在地</dt><dd>${escapeHtml(location || "—")}</dd></div>
+        ${
+          profile.company
+            ? `<div class="ac-facts__row"><dt>公司</dt><dd>${escapeHtml(profile.company)}</dd></div>`
+            : ""
+        }
+      </dl>
+
+      <section class="ac-section">
+        <h4 class="ac-section__title">链接</h4>
+        <ul class="ac-links">${linkRows || "<li>—</li>"}</ul>
+      </section>
+
+      <section class="ac-section">
+        <h4 class="ac-section__title">代表作</h4>
+        <ol class="ac-projects">${projectHtml || "<li>—</li>"}</ol>
+      </section>
+
+      <section class="ac-section ac-section--donate">
+        <h4 class="ac-section__title">支持作者</h4>
+        <div class="ac-donate">
+          <div class="ac-donate__qr">${donateQr}</div>
+          <div class="ac-donate__links">${donateUrl}</div>
+        </div>
+      </section>
+      <footer class="ac-foot">档案来源 · profile / links / projects / donate</footer>
     `;
   }
 
   function renderLanding(profile, links, donate, lang) {
     const name = profile.name || "";
     const bio = pickI18n(profile.bio, lang);
-    const location = pickI18n(profile.location, lang);
-    const avatar = resolveAsset(profile.avatar || profile.avatar_fallback);
+    const email = profile.email || "";
     const linkItems = sortedByPriority(links.links || {});
     const methods = donateMethods(donate);
 
-    const linkHtml = linkItems
+    const channels = linkItems
       .map(
         (l) =>
-          `<a class="author-contact__link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-            l.display_name || l.key
-          )}</a>`
+          `<li><a class="bp-channel" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+            <span class="bp-channel__key">${escapeHtml(l.display_name || l.key)}</span>
+            <span class="bp-channel__val">${escapeHtml(l.url)}</span>
+          </a></li>`
       )
       .join("");
 
-    const qrHtml = methods
-      .filter((m) => m.qrcode)
-      .map(
-        (m) =>
-          `<figure class="author-contact__qr"><img src="${escapeHtml(
-            resolveAsset(m.qrcode)
-          )}" width="140" height="140" alt="${escapeHtml(m.display_name)} 收款码" /><figcaption>${escapeHtml(
-            m.display_name
-          )}</figcaption></figure>`
-      )
-      .join("");
-
-    const urlHtml = methods
-      .filter((m) => m.url && !m.qrcode)
-      .map(
-        (m) =>
-          `<li><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-            m.display_name
-          )}</a></li>`
-      )
-      .join("");
+    const sponsorUrl = methods.filter((m) => m.url && !m.qrcode)[0];
+    const sponsorQr = methods.filter((m) => m.qrcode)[0];
+    let supportHtml = "";
+    if (sponsorUrl) {
+      supportHtml = `<a href="${escapeHtml(sponsorUrl.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+        sponsorUrl.display_name
+      )} →</a>`;
+    } else if (sponsorQr) {
+      supportHtml = `<span class="bp-support__qr">扫码支持 · ${escapeHtml(sponsorQr.display_name)}</span>`;
+    }
 
     landingEl.innerHTML = `
-<section class="author-contact" id="author">
-  <div class="author-contact__identity">
-    <img class="author-contact__avatar" src="${escapeHtml(avatar)}" width="96" height="96" alt="${escapeHtml(name)}" />
-    <div class="author-contact__text">
-      <h2 class="author-contact__name">${escapeHtml(name)}</h2>
-      <p class="author-contact__bio">${escapeHtml(bio)}</p>
-      <p class="author-contact__meta">
-        <a class="author-contact__email" href="mailto:${escapeHtml(profile.email || "")}">${escapeHtml(
-      profile.email || ""
-    )}</a>
-        <span class="author-contact__loc">${escapeHtml(location)}</span>
-      </p>
+<section class="bp-contact" id="contact" aria-labelledby="bp-contact-title">
+  <header class="bp-contact__chrome">
+    <span class="bp-contact__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="bp-contact__index">CONTACT</span>
+    <span class="bp-contact__name">author-info</span>
+    <em class="bp-contact__tag">LANDING BAND</em>
+  </header>
+  <div class="bp-contact__body">
+    <div class="bp-contact__copy">
+      <p class="bp-eyebrow">Get in touch</p>
+      <h2 id="bp-contact-title">和 <em>${escapeHtml(name)}</em> 聊聊</h2>
+      <p class="bp-lead">${escapeHtml(bio)}</p>
+      <div class="bp-actions">
+        <a class="bp-btn bp-btn--primary" href="mailto:${escapeHtml(email)}">发邮件</a>
+        <a class="bp-btn" href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>
+      </div>
     </div>
+    <aside class="bp-contact__side" aria-label="社交与支持">
+      <p class="bp-side__label">Channels</p>
+      <ul class="bp-channels">${channels}</ul>
+      ${
+        supportHtml
+          ? `<p class="bp-side__label">Support</p><p class="bp-support">${supportHtml}</p>`
+          : ""
+      }
+    </aside>
   </div>
-  <nav class="author-contact__links" aria-label="作者链接">${linkHtml}</nav>
-  ${
-    qrHtml || urlHtml
-      ? `<div class="author-contact__donate">
-      <h3 class="author-contact__donate-title">支持作者</h3>
-      <div class="author-contact__donate-row">${qrHtml}</div>
-      <ul class="author-contact__donate-links">${urlHtml}</ul>
-    </div>`
-      : ""
-  }
+  <footer class="bp-contact__foot">
+    <p class="mono">${escapeHtml(name)} · ${escapeHtml(email)}</p>
+    <p class="bp-contact__note">原始工程，不出本机 · 以 data/*.json 为准</p>
+  </footer>
 </section>
 <style>
-  .author-contact{font-family:var(--sans);color:var(--ink);max-width:40rem;padding:1.25rem;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-  .author-contact__identity{display:flex;gap:1rem;align-items:center}
-  .author-contact__avatar{border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line)}
-  .author-contact__name{margin:0 0 .25rem;font-size:1.25rem}
-  .author-contact__bio{margin:0 0 .35rem;color:var(--muted)}
-  .author-contact__meta{margin:0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.75rem}
-  .author-contact__email{color:var(--accent)}
-  .author-contact__links{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
-  .author-contact__link{padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:inherit;font-size:.9rem;background:#fff}
-  .author-contact__link:hover{border-color:var(--accent);color:var(--accent)}
-  .author-contact__donate-title{margin:0 0 .5rem;font-size:1rem}
-  .author-contact__donate-row{display:flex;flex-wrap:wrap;gap:1rem}
-  .author-contact__qr{margin:0;text-align:center}
-  .author-contact__qr img{border-radius:8px;border:1px solid var(--line);background:#fff}
-  .author-contact__qr figcaption{font-size:.85rem;color:var(--muted);margin-top:.25rem}
-  .author-contact__donate-links{margin:.75rem 0 0;padding-left:1.1rem}
+  .bp-contact{--bp-bg-deep:#0f0f0f;--bp-bg:#151515;--bp-panel:#1e1e1e;--bp-border:#2e2e2e;--bp-border-strong:#4a4a4a;
+    --bp-ink:#d6d6d6;--bp-ink-bright:#f0f0f0;--bp-muted:#a4a4a4;--bp-faint:#858585;
+    --bp-accent:#e87d0d;--bp-accent-warm:#f39a35;--bp-radius:4px;
+    --bp-mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",monospace;
+    font-family:var(--sans);color:var(--bp-ink);background:var(--bp-bg-deep);
+    border:1px solid var(--bp-border);border-radius:var(--bp-radius);overflow:hidden}
+  .bp-contact__chrome{display:flex;align-items:center;gap:12px;padding:11px 20px;border-bottom:1px solid var(--bp-border);background:rgba(40,40,40,.55);user-select:none}
+  .bp-contact__dots{display:inline-flex;gap:4px;margin-right:4px}
+  .bp-contact__dots i{width:7px;height:7px;border-radius:2px;background:#3d3d3d}
+  .bp-contact__dots i:first-child{background:var(--bp-accent)}
+  .bp-contact__index{color:var(--bp-accent);font-family:var(--bp-mono);font-size:10px;letter-spacing:.14em}
+  .bp-contact__name{color:var(--bp-ink-bright);font-size:12.5px;font-weight:600}
+  .bp-contact__tag{margin-left:auto;color:var(--bp-faint);font-family:var(--bp-mono);font-size:9px;font-style:normal;letter-spacing:.12em;text-transform:uppercase}
+  .bp-contact__body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px 36px;padding:32px 28px 28px}
+  .bp-eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--bp-faint);font-family:var(--bp-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+  .bp-eyebrow::before{content:"";width:22px;height:1px;background:var(--bp-accent)}
+  .bp-contact h2{margin:0 0 14px;color:var(--bp-ink-bright);font-size:clamp(1.5rem,2.4vw,2rem);font-weight:700;line-height:1.22;letter-spacing:-.022em}
+  .bp-contact h2 em{font-style:normal;color:var(--bp-accent)}
+  .bp-lead{margin:0 0 24px;max-width:42ch;color:var(--bp-muted);font-size:15px;line-height:1.68}
+  .bp-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .bp-btn{display:inline-flex;align-items:center;height:42px;padding:0 20px;border:1px solid var(--bp-border-strong);border-radius:var(--bp-radius);background:#1a1a1a;color:var(--bp-ink);font-size:14px;text-decoration:none;transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+  .bp-btn:hover{background:#1b1b1b;border-color:#5c5c5c;transform:translateY(-1px)}
+  .bp-btn--primary{border-color:var(--bp-accent);background:var(--bp-accent);color:#fff;font-weight:600}
+  .bp-btn--primary:hover{background:#f08a1a;border-color:#f08a1a}
+  .bp-contact__side{min-width:0;padding:18px;border:1px solid var(--bp-border);border-radius:var(--bp-radius);background:var(--bp-panel)}
+  .bp-side__label{margin:0 0 12px;color:var(--bp-faint);font-family:var(--bp-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+  .bp-side__label+.bp-side__label,.bp-support{margin-top:18px}
+  .bp-channels{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--bp-border);border:1px solid var(--bp-border);border-radius:var(--bp-radius);overflow:hidden}
+  .bp-channel{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 12px;background:var(--bp-bg);color:inherit;text-decoration:none;font-family:var(--bp-mono);font-size:11px}
+  .bp-channel:hover{background:#1b1b1b}
+  .bp-channel__key{color:var(--bp-accent-warm)}
+  .bp-channel__val{color:var(--bp-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bp-support{margin:0;font-family:var(--bp-mono);font-size:12px}
+  .bp-support a{color:var(--bp-accent-warm);text-decoration:none}
+  .bp-support__qr{color:var(--bp-faint)}
+  .bp-contact__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:14px 20px 18px;border-top:1px solid var(--bp-border);color:var(--bp-faint);font-size:12px}
+  .bp-contact__foot .mono{margin:0;font-family:var(--bp-mono);font-size:11px}
+  .bp-contact__note{margin:0}
+  @media (max-width:720px){
+    .bp-contact__body{grid-template-columns:1fr;padding:24px 18px}
+    .bp-actions{flex-direction:column}
+    .bp-btn{justify-content:center}
+    .bp-contact__tag{display:none}
+  }
 </style>
     `;
   }

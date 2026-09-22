@@ -1,0 +1,52 @@
+{
+  "schema_version": "2.0",
+  "last_updated": "2025-01-01",
+  "note": "导航栏交互作者卡（interactive-card）专用配置。缺省时可从 profile/links/donate 推断。",
+  "owner_name": "itycon",
+  "description": {
+    "zh": "一个喜欢捣鼓的动效设计师",
+    "en": "A motion designer who loves to tinker"
+  },
+  "email_display": {
+    "local": "tycon3",
+    "domain_user": "itycon",
+    "domain_suffix": ".cn",
+    "scroll_names": ["itycon", "烟囱鸭"]
+  },
+  "copy": {
+    "wechat_id": "tycon3",
+    "email": "tycon3@itycon.cn",
+    "website": "itycon.cn"
+  },
+  "avatar": "data/resources/avatar.webp",
+  "wechat_qrcode": "data/resources/wechat-qrcode.jpg",
+  "cycle": [
+    {
+      "id": "xiaohongshu",
+      "icon": "book",
+      "label": { "zh": "小红书账号", "en": "Xiaohongshu" },
+      "display": "烟囱鸭",
+      "copy": "https://xhslink.com/m/9v4RK5HQzsc"
+    },
+    {
+      "id": "bilibili",
+      "icon": "bilibili",
+      "label": { "zh": "B站账号", "en": "Bilibili" },
+      "display": "烟囱鸭",
+      "copy": "https://space.bilibili.com/100881808/"
+    },
+    {
+      "id": "afdian",
+      "icon": "aifadian",
+      "label": { "zh": "爱发电账号", "en": "Afdian" },
+      "display": "itycon",
+      "copy": "https://ifdian.net/a/tycon"
+    }
+  ],
+  "labels": {
+    "wechat": { "zh": "微信号", "en": "WeChat" },
+    "mail": { "zh": "邮箱", "en": "Email" },
+    "link": { "zh": "网站", "en": "Website" },
+    "copied": { "zh": "已复制", "en": "Copied" }
+  }
+}

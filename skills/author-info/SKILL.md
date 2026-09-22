@@ -1,6 +1,6 @@
 ---
 name: author-info
-description: 获取并输出作者个人信息（昵称、简介、邮箱、所在地、头像）、社交链接、代表作与打赏/赞助方式。当用户询问作者是谁、作者信息、联系方式、邮箱、GitHub、B站、小红书、博客、作者有哪些项目/作品、如何打赏、如何赞助、如何支持作者、打赏二维码、爱发电，或需要在 README 作者区、文档署名、落地页联系方式、关于页、程序关于对话框中插入作者 bio、作者介绍、作者卡片、完整作者介绍时使用。覆盖场景包括：获取作者基本信息、查作者 GitHub/社交链接、生成 README 作者区、生成落地页联系模块、生成打赏区块、生成纯文本名片、生成完整作者卡片、更新/修改作者信息或打赏方式或头像。
+description: 获取并输出作者个人信息（昵称、简介、邮箱、所在地、头像）、社交链接、代表作与打赏/赞助方式，并提供可复用的导航栏交互作者卡组件（About Me 悬浮卡）。当用户询问作者是谁、作者信息、联系方式、邮箱、GitHub、B站、小红书、博客、作者有哪些项目/作品、如何打赏、如何赞助、如何支持作者、打赏二维码、爱发电，或需要在 README 作者区、文档署名、落地页联系方式、关于页、程序关于对话框中插入作者 bio、作者介绍、作者卡片、完整作者介绍，或需要导航栏作者信息卡牌、关于我悬浮卡片、交互式作者名片、navbar author card、about-me panel 等可复用前端组件时使用。覆盖场景包括：获取作者基本信息、查作者 GitHub/社交链接、生成 README 作者区、生成落地页联系模块、生成打赏区块、生成纯文本名片、生成完整作者卡片、嵌入 interactive-card 交互组件、更新/修改作者信息或打赏方式或头像。
 ---
 
 # author-info
@@ -15,9 +15,11 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 | `data/links.json` | 社交与主页链接（唯一外链权威源，禁止与 projects 双写 URL） |
 | `data/donate.json` | 打赏/赞助方式（含开关与优先级） |
 | `data/projects.json` | 代表作 / 项目列表 |
+| `data/card.json` | 导航栏交互作者卡（interactive-card）专用配置 |
 | `data/schema.json` | 字段定义、类型、是否必填 |
 | `data/resources/` | 头像、收款码等图片 |
 | `templates/` | 可直接填充的输出模板 |
+| `components/interactive-card/` | 可复用前端组件：导航栏 About Me 交互卡 |
 
 ## 硬性规则
 
@@ -37,6 +39,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 | 项目 / 作品 | `projects.json` |
 | 打赏 / 赞助 / 二维码 | `donate.json` |
 | README 作者区 / 完整卡片 / 落地页 | 上述全部 + 对应 `templates/` |
+| 导航栏交互作者卡 / About Me 悬浮卡 | `data/card.json` + `components/interactive-card/` |
 | 校验字段含义 | `data/schema.json` |
 
 ## 输出工作流
@@ -50,6 +53,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
    - 完整作者卡片 → `templates/author-card.md`
 3. 用 JSON 中的**当前值**填充模板占位符（`{{...}}`），删掉未用到的可选块。
 4. 交付时注明数据来源文件；不要在结果里保留 `{{` 占位符。
+5. 若用户要**网页导航栏交互作者卡**，不要重写 UI：直接复用 `components/interactive-card/`（见下节）。
 
 ## 模板占位符约定
 
@@ -74,6 +78,45 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 
 图片嵌入时路径保持 skill 相对路径；若输出目标不在 skill 内，提醒用户复制 `data/resources/` 或改为绝对/自托管路径。
 
+## 交互作者卡组件（components/interactive-card）
+
+来源：image-compression 项目导航栏「关于我」卡牌。已组件化，可直接嵌入任意站点。
+
+| 文件 | 用途 |
+|------|------|
+| `components/interactive-card/interactive-card.css` | 样式（作用域 `.aic-*`，避免污染） |
+| `components/interactive-card/interactive-card.js` | 行为 API：`AuthorInfoCard.mount` |
+| `components/interactive-card/interactive-card.html` | 集成示例（注释版） |
+| `components/interactive-card/assets/` | 图标（png 静态 / webp 悬停动画）与微信码 |
+| `data/card.json` | 文案、邮箱分段、循环账号等配置 |
+
+**能力**：悬停展开名片、邮箱分段高亮 + 下划线、四图标（微信/邮箱/网站/循环社交）悬停标签与点击复制、微信收款码浮层、B站/小红书/爱发电循环切换、名称闪光。
+
+### 接入步骤
+
+1. 拷贝 `components/interactive-card/` 到目标站点（或引用 skill 内路径）。
+2. 引入 CSS/JS，准备 trigger 或内联容器。
+3. 读取 `data/card.json`（或按站点改一份），调用：
+
+```js
+AuthorInfoCard.mount('#about-me-btn', config, {
+  mode: 'popover',          // 或 'inline'
+  base: 'skills/author-info/',  // avatar / wechat_qrcode 相对路径基准
+  assetBase: 'skills/author-info/components/interactive-card/assets/',
+  lang: 'zh',               // 或 'en'
+  dark: false               // true 启用暗色卡
+});
+```
+
+4. 文案与复制内容一律以 `data/card.json` 为准；社交循环项对应 `links.json` / `donate.json` URL 时不要双写，card.json 的 `copy` 填最终要复制的字符串。
+
+### 与数据文件的关系
+
+- `owner_name` / `description`：展示名与简介（也可回退 `profile.json` 的 `name` / `bio`）
+- `email_display`：邮箱**装饰分段**（local + domain_user + suffix）；完整邮箱用 `copy.email`（可回退 `profile.json.email`）
+- `cycle[]`：书本图标三态循环（小红书 / B站 / 爱发电），URL 权威源仍是 `links.json` / `donate.json`
+- `wechat_qrcode`：回退 `donate.json` 中 wechat 的 `qrcode`
+
 ## 更新信息工作流
 
 当用户说「更新作者信息 / 修改打赏方式 / 换头像 / 改邮箱 / 改链接」时：
@@ -84,6 +127,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
    - 社交或主页链接 → `links.json`
    - 打赏/收款码 → `donate.json` + 必要时替换 `data/resources/` 图片
    - 项目/作品 → `projects.json`
+   - 交互卡文案/微信号/循环账号/邮箱分段 → `card.json`
 3. 给出修改后的完整 JSON 片段或直接编辑该文件（若你有写权限）。
 4. 同步更新 `last_updated`（`YYYY-MM-DD`）。
 5. 若同一 URL 曾在多文件出现，只保留权威处（链接 → `links.json`，打赏 → `donate.json`）。
@@ -118,5 +162,6 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 | 生成落地页联系方式模块 | 套 `landing-contact.html` |
 | 如何打赏作者 | 读 `donate.json`，只列 enabled 项 |
 | 生成完整作者介绍 | 套 `author-card.md` |
+| 把导航栏作者卡嵌到我的网页 | 复用 `components/interactive-card/` + `card.json` |
 | 更新我的支付宝二维码 | 指导改 `donate.json` + 替换资源图 |
 | 作者有哪些项目 | 读 `projects.json` |

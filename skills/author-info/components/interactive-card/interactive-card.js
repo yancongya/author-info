@@ -175,6 +175,13 @@
     content.appendChild(emailWrap);
     content.appendChild(el("p", "aic-desc", { text: desc }));
 
+    var teaserText =
+      copyCfg.email || (local && domainUser ? local + "@" + domainUser + domainSuffix : name || ownerName || "");
+    var teaser = el("div", "aic-teaser", {
+      text: teaserText,
+      title: teaserText,
+    });
+
     var bottomBar = el("div", "aic-bottom-bar");
     var icons = el("div", "aic-icons");
     var iconWechat = buildIcon("wechat", assetBase);
@@ -188,6 +195,7 @@
     bottomBar.appendChild(icons);
 
     bottom.appendChild(content);
+    bottom.appendChild(teaser);
     bottom.appendChild(bottomBar);
 
     var qr = el("img", "aic-qr", { id: "aic-qr", src: qrSrc, alt: "WeChat QR" });

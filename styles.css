@@ -617,9 +617,68 @@ body.theme-dark .ac-qr img {
   background: #222;
 }
 
+@media (max-width: 640px) {
+  .site-header__inner,
+  .layout,
+  .site-footer {
+    width: min(100% - 1.25rem, 920px);
+  }
+
+  .site-header__bar {
+    gap: 0.5rem;
+  }
+
+  .preview-controls {
+    gap: 0.25rem;
+  }
+
+  .seg__btn {
+    padding: 0.25rem 0.45rem;
+  }
+
+  .preview-tabs__btn {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.78rem;
+  }
+
+  .preview-tabs__btn--meta {
+    margin-left: 0;
+  }
+
+  .layout {
+    gap: 0.85rem;
+    padding: 1rem 0 2rem;
+  }
+
+  .panel {
+    padding: 1rem;
+    border-radius: 12px;
+  }
+
+  .panel h2 {
+    font-size: 0.95rem;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .text-card,
+  .ai-text-card,
+  .ai-readme-md {
+    font-size: 0.78rem;
+    padding: 0.75rem;
+  }
+}
+
 @media (max-width: 560px) {
   .author-card__head {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .inline-card-host {
+    min-height: 280px;
   }
 }

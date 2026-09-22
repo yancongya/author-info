@@ -453,6 +453,15 @@
     font-size: 16px;
   }
 
+  .aic-card {
+    width: min(280px, calc(100vw - 32px));
+    height: 280px;
+  }
+
+  .aic-panel {
+    width: min(300px, calc(100vw - 24px));
+  }
+
   .aic-icon {
     width: 28px;
     height: 28px;
@@ -462,9 +471,24 @@
     gap: 12px;
   }
 
+  .aic-icon:hover {
+    transform: scale(1.35) translateY(-2px);
+  }
+
   .aic-qr {
     width: 100px;
     height: 100px;
+  }
+
+  .aic-desc {
+    font-size: 0.82rem;
+    margin-top: 1.4rem;
+  }
+
+  .aic-owner-name {
+    font-size: 1rem;
+    top: 12px;
+    right: 14px;
   }
 }
 

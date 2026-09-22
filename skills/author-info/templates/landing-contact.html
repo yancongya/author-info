@@ -1,0 +1,128 @@
+<!--
+  落地页「联系方式 / 关于作者」模块
+  用法：读取 profile.json + links.json + donate.json，替换 {{...}}。
+  样式可内联，也可并入站点 CSS。仅保留 enabled 的打赏项。
+-->
+<section class="author-contact" id="author">
+  <div class="author-contact__identity">
+    <img
+      class="author-contact__avatar"
+      src="{{avatar_path}}"
+      width="96"
+      height="96"
+      alt="{{name}}"
+    />
+    <div class="author-contact__text">
+      <h2 class="author-contact__name">{{name}}</h2>
+      <p class="author-contact__bio">{{bio_zh}}</p>
+      <p class="author-contact__meta">
+        <a class="author-contact__email" href="mailto:{{email}}">{{email}}</a>
+        <span class="author-contact__loc">{{location_zh}}</span>
+      </p>
+    </div>
+  </div>
+
+  <nav class="author-contact__links" aria-label="作者链接">
+    {{#links}}<a class="author-contact__link" href="{{url}}" target="_blank" rel="noopener noreferrer">{{display_name}}</a>{{/links}}
+  </nav>
+
+  {{#donate_any}}
+  <div class="author-contact__donate">
+    <h3 class="author-contact__donate-title">支持作者</h3>
+    <div class="author-contact__donate-row">
+      {{#donate_qrcode}}
+      <figure class="author-contact__qr">
+        <img src="{{qrcode}}" width="140" height="140" alt="{{display_name}} 收款码" />
+        <figcaption>{{display_name}}</figcaption>
+      </figure>
+      {{/donate_qrcode}}
+    </div>
+    <ul class="author-contact__donate-links">
+      {{#donate_url}}
+      <li><a href="{{url}}" target="_blank" rel="noopener noreferrer">{{display_name}}</a></li>
+      {{/donate_url}}
+    </ul>
+  </div>
+  {{/donate_any}}
+</section>
+
+<style>
+  .author-contact {
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #1a1a1a;
+    max-width: 40rem;
+    padding: 1.5rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+  }
+  .author-contact__identity {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .author-contact__avatar {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .author-contact__name {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+  }
+  .author-contact__bio {
+    margin: 0 0 0.35rem;
+    color: #444;
+  }
+  .author-contact__meta {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #666;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .author-contact__email {
+    color: #0b57d0;
+  }
+  .author-contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  .author-contact__link {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    text-decoration: none;
+    color: inherit;
+    font-size: 0.9rem;
+  }
+  .author-contact__link:hover {
+    background: #f5f5f5;
+  }
+  .author-contact__donate-title {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+  .author-contact__donate-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .author-contact__qr {
+    margin: 0;
+    text-align: center;
+  }
+  .author-contact__qr img {
+    border-radius: 8px;
+  }
+  .author-contact__qr figcaption {
+    font-size: 0.85rem;
+    color: #555;
+    margin-top: 0.25rem;
+  }
+  .author-contact__donate-links {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+  }
+</style>

@@ -1,0 +1,4 @@
+{
+  "displayName": "作者信息 Author Info",
+  "brief": "读取 data 配置，输出作者简介、链接、项目与打赏信息"
+}

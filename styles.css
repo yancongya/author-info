@@ -539,7 +539,7 @@ code {
 }
 
 .inline-card-host {
-  min-height: 300px;
+  min-height: 220px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -679,6 +679,6 @@ body.theme-dark .ac-qr img {
   }
 
   .inline-card-host {
-    min-height: 280px;
+    min-height: 210px;
   }
 }

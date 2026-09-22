@@ -15,39 +15,35 @@
     <header class="site-header site-header--sticky">
       <div class="site-header__inner">
         <div class="site-header__bar">
-          <p class="site-header__eyebrow">author-info skill</p>
+          <div class="site-header__brand">
+            <p class="site-header__eyebrow">author-info</p>
+            <h1 class="site-header__title">预览</h1>
+          </div>
           <div class="preview-controls" role="toolbar" aria-label="预览控制">
             <div class="seg" role="group" aria-label="语言">
-              <button type="button" class="seg__btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+              <button type="button" class="seg__btn is-active" data-lang="zh" aria-pressed="true">中</button>
               <button type="button" class="seg__btn" data-lang="en" aria-pressed="false">EN</button>
             </div>
             <div class="seg" role="group" aria-label="主题">
-              <button type="button" class="seg__btn is-active" data-theme="dark" aria-pressed="true">深色</button>
-              <button type="button" class="seg__btn" data-theme="light" aria-pressed="false">浅色</button>
+              <button type="button" class="seg__btn is-active" data-theme="dark" aria-pressed="true">深</button>
+              <button type="button" class="seg__btn" data-theme="light" aria-pressed="false">浅</button>
+            </div>
+            <div class="design-tabs" aria-label="设计版本">
+              <span class="design-tabs__label">设计</span>
+              <button type="button" class="design-tabs__btn is-active" data-design="a" aria-selected="true">A</button>
+              <!-- 预留：data-design="b" 等 -->
             </div>
           </div>
         </div>
-        <h1 class="site-header__title">作者信息预览</h1>
-        <p class="site-header__desc">
-          <code>index.html</code> 只做整合；各板块是独立组件
-          （<code>components/parts/*</code>），由 <code>AuthorInfo.compose()</code> 挂载。
-          顶栏固定跟随滚动，下方按<strong>板块 Tab</strong>切换；多套设计用<strong>设计 Tab</strong>扩展。
-        </p>
 
         <nav class="preview-tabs" aria-label="板块">
           <button type="button" class="preview-tabs__btn is-active" data-tab="all" aria-selected="true">总览</button>
           <button type="button" class="preview-tabs__btn" data-tab="interactive" aria-selected="false">交互卡</button>
           <button type="button" class="preview-tabs__btn" data-tab="card" aria-selected="false">资料档案</button>
           <button type="button" class="preview-tabs__btn" data-tab="footer" aria-selected="false">站点页脚</button>
-          <button type="button" class="preview-tabs__btn" data-tab="text" aria-selected="false">文本名片</button>
+          <button type="button" class="preview-tabs__btn" data-tab="text" aria-selected="false">文本</button>
           <button type="button" class="preview-tabs__btn" data-tab="readme" aria-selected="false">README</button>
-          <button type="button" class="preview-tabs__btn preview-tabs__btn--meta" data-tab="status" aria-selected="false">数据状态</button>
-        </nav>
-
-        <nav class="design-tabs" aria-label="设计版本">
-          <span class="design-tabs__label">设计</span>
-          <button type="button" class="design-tabs__btn is-active" data-design="a" aria-selected="true">A · 默认</button>
-          <!-- 预留：后续设计追加 data-design="b" 等，并用 body[data-preview-design] 分支 -->
+          <button type="button" class="preview-tabs__btn preview-tabs__btn--meta" data-tab="status" aria-selected="false">状态</button>
         </nav>
       </div>
     </header>

@@ -36,11 +36,7 @@ code {
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 8px 24px -18px rgba(0, 0, 0, 0.45);
-}
-
-.site-header--sticky .site-header__inner {
-  padding-bottom: 0.85rem;
+  box-shadow: 0 6px 18px -16px rgba(0, 0, 0, 0.5);
 }
 
 .site-header__inner,
@@ -51,27 +47,35 @@ code {
 }
 
 .site-header__inner {
-  padding: 1.5rem 0 1.5rem;
+  padding: 0.55rem 0 0.45rem;
 }
 
 .site-header__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
   flex-wrap: wrap;
+}
+
+.site-header__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
 }
 
 .preview-controls {
   display: inline-flex;
-  gap: 0.5rem;
+  gap: 0.35rem;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .seg {
   display: inline-flex;
-  padding: 2px;
+  padding: 1px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg);
@@ -83,8 +87,9 @@ code {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.82rem;
-  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 0.2rem 0.5rem;
   border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -102,98 +107,104 @@ code {
 
 .site-header__eyebrow {
   margin: 0;
-  font-size: 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
 }
 
 .site-header__title {
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  margin: 0;
+  font-size: 1rem;
   font-weight: 650;
+  line-height: 1.2;
 }
 
 .site-header__desc {
-  margin: 0;
-  color: var(--muted);
-  max-width: 42rem;
+  display: none;
 }
 
-/* 板块 Tab */
+/* 板块 Tab — 单行紧凑 */
 .preview-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
+  flex-wrap: nowrap;
+  gap: 0.15rem;
+  overflow-x: auto;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  scrollbar-width: none;
+}
+
+.preview-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .preview-tabs__btn {
   appearance: none;
-  border: 1px solid transparent;
+  border: 0;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.88rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  padding: 0.28rem 0.55rem;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .preview-tabs__btn:hover {
   color: var(--ink);
-  border-color: var(--line);
+  background: var(--bg);
 }
 
 .preview-tabs__btn.is-active {
   background: var(--accent-soft);
-  border-color: var(--accent);
   color: var(--accent);
   font-weight: 650;
 }
 
 .preview-tabs__btn--meta {
   margin-left: auto;
-  opacity: 0.85;
-  font-size: 0.8rem;
+  opacity: 0.8;
+  font-size: 0.75rem;
 }
 
-/* 设计版本 Tab（可扩展） */
+/* 设计 Tab — 并入右侧控件行 */
 .design-tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: inline-flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.55rem;
-  padding-bottom: 0.35rem;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
 }
 
 .design-tabs__label {
   font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-right: 0.2rem;
 }
 
 .design-tabs__btn {
   appearance: none;
-  border: 1px dashed var(--line);
+  border: 1px solid var(--line);
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.78rem;
-  padding: 0.22rem 0.65rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  padding: 0.2rem 0.45rem;
   border-radius: 6px;
   cursor: pointer;
 }
 
 .design-tabs__btn.is-active {
-  border-style: solid;
   border-color: var(--ink);
   color: var(--ink);
   font-weight: 600;

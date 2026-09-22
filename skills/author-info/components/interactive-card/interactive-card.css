@@ -131,6 +131,8 @@
   z-index: 5;
   pointer-events: none;
   overflow: hidden;
+  max-width: 55%;
+  text-align: right;
 }
 
 .aic-card:hover .aic-owner-name {
@@ -208,7 +210,7 @@
   transition: all 0.5s ease-in-out 0.5s;
 }
 
-/* Bottom panel — 默认态用固定高度底栏，避免文案被裁切 */
+/* Bottom panel — 默认态固定 56px 底栏；展开态用 top/height，子层各自占位不重叠 */
 .aic-bottom {
   position: absolute;
   bottom: 3px;
@@ -227,32 +229,36 @@
 }
 
 .aic-card:hover .aic-bottom {
-  top: 28%;
+  top: 30%;
   height: auto;
   bottom: 3px;
-  border-radius: 40px 22px 22px 40px;
-  padding-top: 52px;
-  padding-bottom: 8px;
+  border-radius: 36px 20px 20px 36px;
   transition: top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
     height 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
-    border-radius 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
-    padding-top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s;
+    border-radius 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s;
 }
 
+/* 内容区：默认藏在底栏内；展开后只用 padding-top 腾出头像位，不用依赖父级 padding */
 .aic-content {
   position: absolute;
-  inset: 0 1.5rem 44px;
+  left: 1.25rem;
+  right: 1.25rem;
+  top: 0;
+  bottom: 48px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(-12px);
-  transition: opacity 0.3s ease-in-out 0.35s, transform 0.3s ease-in-out 0.35s,
-    visibility 0.3s ease-in-out 0.35s;
+  transform: translateY(-8px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  transition: opacity 0.28s ease 0.25s, transform 0.28s ease 0.25s, visibility 0.28s ease 0.25s,
+    padding-top 0.35s ease 0.2s;
   user-select: none;
+  z-index: 1;
 }
 
 .aic-card:hover .aic-content {
@@ -261,19 +267,21 @@
   pointer-events: auto;
   transform: translateY(0);
   justify-content: flex-start;
-  padding-top: 4px;
+  padding-top: 52px;
+  transition-delay: 0.2s;
 }
 
-/* 默认态：底栏只放一行摘要 + 图标，完整显示不裁切 */
+/* 默认态摘要：只在收起时显示，避开右侧图标 */
 .aic-teaser {
   position: absolute;
   left: 14px;
-  right: 96px;
+  right: 108px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
   min-width: 0;
+  height: 1.3em;
   color: #f0f0f0;
   font-family: inherit;
   font-size: 0.82rem;
@@ -283,11 +291,15 @@
   text-overflow: ellipsis;
   line-height: 1.3;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  opacity: 1;
+  z-index: 3;
+  transition: opacity 0.18s ease;
 }
 
 .aic-card:hover .aic-teaser {
   opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0s linear 0.15s;
 }
 
 /* Email segments */
@@ -436,16 +448,17 @@
 .aic-bottom-bar {
   position: absolute;
   bottom: 0.35rem;
-  left: 1.5rem;
-  right: 1.5rem;
+  left: 0.85rem;
+  right: 0.85rem;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  transition: bottom 0.3s ease-in-out 0.2s;
+  z-index: 4;
+  transition: bottom 0.3s ease-in-out 0.2s, justify-content 0.3s ease;
 }
 
 .aic-card:hover .aic-bottom-bar {
-  bottom: 0.55rem;
+  bottom: 0.45rem;
   justify-content: center;
 }
 
@@ -540,19 +553,18 @@
   }
 
   .aic-card:hover .aic-bottom {
-    top: 32%;
+    top: 34%;
     height: auto;
-    padding-top: 42px;
   }
 
   .aic-card:hover .aic-content {
-    padding-top: 2px;
+    padding-top: 44px;
   }
 
   .aic-teaser {
     font-size: 0.75rem;
     left: 12px;
-    right: 88px;
+    right: 100px;
   }
 
   .aic-email {

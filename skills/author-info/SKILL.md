@@ -21,6 +21,8 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 | `data/resources/` | 头像、收款码等图片 |
 | `templates/` | 可直接填充的输出模板 |
 | `components/interactive-card/` | 可复用前端组件：导航栏 About Me 交互卡 |
+| `components/author-info-sdk.js` | **统一对接 SDK**（插入其他项目用这个） |
+| `templates/integration-sdk.md` | 对接接口说明（参数 / 槽位 / 后端注入） |
 
 ## 硬性规则
 
@@ -43,6 +45,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 | 导航栏交互作者卡 / About Me 悬浮卡 | `data/card.json` + `components/interactive-card/` |
 | 隐私政策 / 服务条款 / 法律弹窗 | `data/legal.json` + `templates/legal-modals.html` |
 | 校验字段含义 | `data/schema.json` |
+| 预览页切语言/主题 | 仓库根 `index.html` 右上角控制；组件支持 `lang` + light/dark |
 
 ## 输出工作流
 
@@ -52,7 +55,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
    - README 作者区 + 打赏 → `templates/readme-author.md`（文档署名区）
    - 仅打赏区块 → `templates/donate-block.md`
    - 完整作者卡片 → `templates/author-card.md`（**资料档案**：身份/链接/项目/打赏全量，适合 About/Profile）
-   - 落地页联系模块（HTML）→ `templates/landing-contact.html`（**Studio Console 页脚**：状态轨 + 超大身份板 + 编号指令行 + 片尾条；**非传统三栏，不含资料表长文**）
+   - 落地页联系模块（HTML）→ `templates/landing-contact.html`（**站点页脚**：品牌栏 + 探索 + 法律与联系 + 版权条；**不做 hero/console 区块**）
 3. 用 JSON 中的**当前值**填充模板占位符（`{{...}}`），删掉未用到的可选块。
 4. 交付时注明数据来源文件；不要在结果里保留 `{{` 占位符。
 5. 若用户要**网页导航栏交互作者卡**，不要重写 UI：直接复用 `components/interactive-card/`（见下节）。
@@ -79,7 +82,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 | 独立 About / Profile / 作者档案 | Markdown 资料卡 | **`author-card`** |
 | 需要头像/收款码 | Markdown 图片嵌入或 HTML `<img>` | 对应模板 |
 
-**author-card vs landing-contact**：前者是「作者档案」（信息全、可独立成页，含项目，暖纸质感资料表）；后者是「Studio Console 页脚」（状态轨 + 身份板 + 01/02 指令行 + 片尾字幕条，面向落地页收尾）。不要混用。
+**author-card vs landing-contact**：前者是「作者档案」（信息全、可独立成页，含项目，暖纸质感资料表）；后者是「站点页脚」（品牌 / 探索 / 法律与联系 / 版权条，挂在落地页底部）。不要混用，也不要把页脚做成 hero 区块。
 
 图片嵌入时路径保持 skill 相对路径；若输出目标不在 skill 内，提醒用户复制 `data/resources/` 或改为绝对/自托管路径。
 
@@ -171,5 +174,6 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 | 如何打赏作者 | 读 `donate.json`，只列 enabled 项 |
 | 生成完整作者介绍 / 作者档案 | 套 `author-card.md`（含项目与打赏） |
 | 把导航栏作者卡嵌到我的网页 | 复用 `components/interactive-card/` + `card.json` |
+| 把作者页脚/卡片嵌到其他项目 | 用 `components/author-info-sdk.js`（见 `templates/integration-sdk.md`） |
 | 更新我的支付宝二维码 | 指导改 `donate.json` + 替换资源图 |
 | 作者有哪些项目 | 读 `projects.json` |

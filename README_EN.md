@@ -1,123 +1,156 @@
-# 🎯 Author Info Skill
+# Author Info Skill
 
-Agent Skill for storing and retrieving author information.
+Agent Skill for storing and retrieving author information: name, bio, contact, social links, projects, and donate methods.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/yancongya/author-info-skill?style=flat)](https://github.com/yancongya/author-info-skill/stargazers)
 
 ---
 
-## 💡 The Problem
+## The Problem
 
-In daily development, we often need to deal with author information:
+- Copy-pasting author contact into every README
+- Landing / about pages need author + donate blocks
+- Manual copies go stale and inconsistent
 
-- 📝 Writing README docs requires adding author contact
-- 🌐 Building websites needs author info in navigation
-- 📄 Writing open source project docs needs author bio
-- 💰 Want to show donate/sponsor methods
-
-Manually copying and pasting the same information every time is tedious!
-
-## ✨ The Solution
-
-With this Skill, AI can automatically get your author info:
-
-- Just tell AI *"Here's my author info"* or *"Get author info"*
-- AI will automatically read config from `skills/author-info/data/`
-- No more manual input, saves time!
+This skill keeps author facts in `data/*.json`. The agent renders from templates and **always reads the live JSON**.
 
 ---
 
-## 📖 Usage Guide
+## Features
 
-### 1. Fork the Project
-
-Click [Fork](https://github.com/yancongya/author-info-skill/fork) to fork this repository to your GitHub account.
-
-### 2. Modify Author Info
-
-Edit files in `skills/author-info/data/`:
-
-| File | Description |
-|------|-------------|
-| `author.json` | Name, bio, email, location |
-| `links.json` | GitHub, Bilibili, Xiaohongshu, blog links |
-| `donate.json` | Alipay, WeChat, Afdian donate methods |
-| `resources/` | Avatar, QR codes images |
-
-### 3. Install to IDE
-
-Copy the modified `skills` folder to IDE config directory:
-
-| IDE | Path |
-|-----|------|
-| Cursor | `%APPDATA%/Cursor/skills/` |
-| Claude Code | `%APPDATA%/Claude/skills/` |
-| Windsurf | `%APPDATA%/Windsurf/skills/` |
-
-> 💡 You can also use [skills-npm](https://github.com/antfu/skills-npm) for auto-linking
-
-### 4. Start Using
-
-Just ask in your IDE:
-- *"Get author basic info"*
-- *"What's author's GitHub"*
-- *"How to donate to author"*
+- Query author basics, social links, and projects
+- Emit README author section, landing contact module, plain-text card, donate block, full author card
+- Guide updates to the data files (email, links, QR codes, etc.)
 
 ---
 
-## 📁 Project Structure
+## Layout
 
-```
+```text
 skills/author-info/
-├── SKILL.md              # Skill definition
-└── data/
-    ├── author.json       # Basic info
-    ├── links.json        # Social links
-    ├── donate.json       # Donate methods
-    └── resources/        # Image resources
+├── SKILL.md                 # triggers + workflow
+├── locales/                 # MiMo Desktop Plugins copy
+│   ├── zh-CN.json
+│   └── en-US.json
+├── data/
+│   ├── profile.json         # name, bio, email, location, avatar
+│   ├── links.json           # social / product links (canonical URLs)
+│   ├── donate.json          # donate methods (enabled + priority)
+│   ├── projects.json        # featured projects
+│   ├── schema.json          # field docs / validation notes
+│   └── resources/           # avatar & payment QR images
+└── templates/
+    ├── text-card.md
+    ├── readme-author.md
+    ├── donate-block.md
+    ├── landing-contact.html
+    └── author-card.md
 ```
 
 ---
 
-## 👤 Author
+## Usage Guide
 
-<img src="skills/author-info/data/resources/avatar.webp" width="120" height="120" alt="Avatar">
+### 1. Get the skill
 
-- **Name**: 烟囱鸭 (Yan Cong Ya)
-- **Bio**: 一个做动画的 (Animation creator)
+- Clone / fork this repo, or copy only `skills/author-info/`
+- Optional: link it with a skills installer such as [skills-npm](https://github.com/antfu/skills-npm) if that tool supports it
+
+### 2. Edit your info
+
+Edit `skills/author-info/data/`:
+
+| File | What to change |
+|------|----------------|
+| `profile.json` | name, bio, email, location, company, avatar |
+| `links.json` | GitHub, Bilibili, Xiaohongshu, etc. |
+| `donate.json` | Alipay, WeChat, Afdian, etc. |
+| `projects.json` | featured projects |
+| `resources/` | avatar and QR images |
+
+Rules:
+
+- Use **English snake_case** keys; put UI labels in `display_name`
+- Do **not** duplicate the same URL across files
+- No placeholders such as `your-username`; disable or delete unused donate methods
+- Bump `last_updated` after edits
+
+See `data/schema.json` for field details.
+
+### 3. Install
+
+Copy the **`author-info` folder** (not the whole repo) into a skills path; keep the directory name `author-info`:
+
+| Host | Location (example) |
+|------|--------------------|
+| Claude Code (user) | `~/.claude/skills/author-info/` |
+| Claude Code (project) | `<project>/.claude/skills/author-info/` |
+| Cursor (user) | `~/.cursor/skills/author-info/` |
+| Cursor (project) | `<project>/.cursor/skills/author-info/` |
+| MiMo Desktop (user) | `~/.config/mimocode/skills/author-info/` |
+| MiMo Desktop (project) | `<project>/.mimocode/skills/author-info/` |
+| Windsurf / others | that host's skills directory + `author-info/` |
+
+On Windows the user home is usually `C:\Users\<you>\`. Some hosts also scan `%APPDATA%` config folders — follow that host's docs.
+
+Image paths in JSON (e.g. `data/resources/avatar.webp`) resolve **relative to the skill root** (the folder that contains `SKILL.md`).
+
+### 4. Use
+
+Examples:
+
+- "Get my author info"
+- "What's the author's GitHub?"
+- "Add an author section and donate block to the README"
+- "Generate a landing-page contact module"
+- "Generate a full author card"
+- "How can I support the author?"
+- "Update my Alipay QR code"
+
+| User says | Agent does |
+|-----------|------------|
+| Get author basics | read `profile.json`, emit text card |
+| Author GitHub? | read `links.json`, return that link |
+| README author + donate | fill `templates/readme-author.md` |
+| Landing contact module | fill `templates/landing-contact.html` |
+| How to donate | read `donate.json`, list `enabled: true` only |
+| Full author intro | fill `templates/author-card.md` |
+| Update Alipay QR | edit `donate.json` + replace image |
+| Author projects? | read `projects.json` |
+
+---
+
+## Preview
+
+A static demo lives at repo-root `index.html` (author card / contact module). Serve the folder with any static server:
+
+```bash
+npx serve .
+# or
+python -m http.server 8080
+```
+
+The demo loads `skills/author-info/data/` so you can sanity-check JSON edits.
+
+---
+
+## Current author (sample data)
+
+Canonical values live in `skills/author-info/data/`. Configured now:
+
+- **Name**: 烟囱鸭
+- **Bio**: An animator
 - **Email**: 2655283737@qq.com
-- **Location**: 广州, 中国 (Guangzhou, China)
 - **GitHub**: [yancongya](https://github.com/yancongya)
-- **Xiaohongshu**: [烟囱鸭](https://xhslink.com/m/9v4RK5HQzsc)
-- **Bilibili**: [烟囱鸭](https://space.bilibili.com/100881808/)
 
 ---
 
-## 💰 Donate
+## 中文文档
 
-<p align="center">
-  <img src="skills/author-info/data/resources/alipay-qrcode.jpg" width="150" alt="Alipay">
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="skills/author-info/data/resources/wechat-qrcode.jpg" width="150" alt="WeChat">
-</p>
-
-<p align="center">
-  <strong>Alipay</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>WeChat</strong>
-</p>
-
-<p align="center">
-  <a href="https://ifdian.net/a/tycon">Afdian</a>
-</p>
+见 [README.md](README.md)。
 
 ---
 
-## 🌐 中文版
-
-[README.md](README.md)
-
----
-
-## 📄 License
+## License
 
 MIT License © 2024 [Tycon](https://github.com/yancongya)

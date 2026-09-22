@@ -1,93 +1,92 @@
 <!-- AI生成 -->
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>author-info · 预览</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
+<html lang="zh-CN" data-ai-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>author-info · 预览</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="skills/author-info/components/interactive-card/interactive-card.css" />
+  </head>
+  <body class="theme-dark">
 <p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p>
 
-  <header class="site-header">
-    <div class="site-header__inner">
-      <div class="site-header__bar">
-        <p class="site-header__eyebrow">author-info skill</p>
-        <div class="preview-controls" role="toolbar" aria-label="预览控制">
-          <div class="seg" role="group" aria-label="语言">
-            <button type="button" class="seg__btn is-active" data-lang="zh" aria-pressed="true">中文</button>
-            <button type="button" class="seg__btn" data-lang="en" aria-pressed="false">EN</button>
-          </div>
-          <div class="seg" role="group" aria-label="主题">
-            <button type="button" class="seg__btn is-active" data-theme="dark" aria-pressed="true">深色</button>
-            <button type="button" class="seg__btn" data-theme="light" aria-pressed="false">浅色</button>
+    <!-- 整合壳：只负责排版与控件，内容全部来自组件 -->
+    <header class="site-header">
+      <div class="site-header__inner">
+        <div class="site-header__bar">
+          <p class="site-header__eyebrow">author-info skill</p>
+          <div class="preview-controls" role="toolbar" aria-label="预览控制">
+            <div class="seg" role="group" aria-label="语言">
+              <button type="button" class="seg__btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+              <button type="button" class="seg__btn" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+            <div class="seg" role="group" aria-label="主题">
+              <button type="button" class="seg__btn is-active" data-theme="dark" aria-pressed="true">深色</button>
+              <button type="button" class="seg__btn" data-theme="light" aria-pressed="false">浅色</button>
+            </div>
           </div>
         </div>
+        <h1 class="site-header__title">作者信息预览</h1>
+        <p class="site-header__desc">
+          <code>index.html</code> 只做整合；各板块是独立组件
+          （<code>components/parts/*</code>），由 <code>AuthorInfo.compose()</code> 挂载。
+          右上角切换语言 / 主题即时重渲染。
+        </p>
       </div>
-      <h1 class="site-header__title">作者信息预览</h1>
-      <p class="site-header__desc">
-        直读 <code>skills/author-info/data/*.json</code>，展示模板输出效果。改 JSON 后刷新即可。
-        右上角可切换<strong>语言</strong>与<strong>主题</strong>，全部组件即时重渲染。
-      </p>
-    </div>
-  </header>
+    </header>
 
-  <main class="layout">
-    <section class="panel" aria-labelledby="status-title">
-      <h2 id="status-title">数据状态</h2>
-      <ul id="data-status" class="status-list" aria-live="polite"></ul>
-      <p id="data-error" class="error" hidden></p>
-    </section>
+    <main class="layout">
+      <section class="panel" aria-labelledby="status-title">
+        <h2 id="status-title">数据状态 <span class="tag">dataStatus</span></h2>
+        <div data-ai-slot="status"></div>
+        <p id="data-error" class="error" hidden></p>
+      </section>
 
-    <section class="panel" aria-labelledby="interactive-title">
-      <h2 id="interactive-title">
-        导航栏交互作者卡
-        <span class="tag">components/interactive-card</span>
-      </h2>
-      <p class="hint">
-        与 image-compression「关于我」卡牌同款：悬停展开、邮箱分段下划线、图标复制、书本循环社交。
-        点右侧按钮弹出；也可看内联嵌入效果。
-      </p>
-      <div class="interactive-toolbar">
-        <button type="button" id="about-me-btn" class="about-launcher" title="关于我" aria-label="打开作者卡">
-          <img src="skills/author-info/components/interactive-card/assets/book.png" alt="" width="32" height="32" />
-        </button>
-        <span class="hint">← 点击打开弹层卡</span>
-      </div>
-      <div id="inline-card-host" class="inline-card-host" aria-label="内联作者卡"></div>
-    </section>
+      <section class="panel" aria-labelledby="interactive-title">
+        <h2 id="interactive-title">导航栏交互作者卡 <span class="tag">interactivePreview</span></h2>
+        <p class="hint">独立组件：悬停展开、邮箱分段、图标复制、书本循环社交。</p>
+        <div data-ai-slot="interactive"></div>
+      </section>
 
-    <section class="panel" aria-labelledby="card-title">
-      <h2 id="card-title">完整作者卡片 · 资料档案 <span class="tag">author-card.md</span></h2>
-      <p class="hint">信息全集：身份表 + 链接 + 代表作 + 打赏。适合 About / Profile / 独立介绍页。</p>
-      <article id="author-card" class="author-card"></article>
-    </section>
+      <section class="panel" aria-labelledby="card-title">
+        <h2 id="card-title">完整作者卡片 · 资料档案 <span class="tag">authorCard</span></h2>
+        <p class="hint">信息全集：身份表 + 链接 + 代表作 + 打赏。适合 About / Profile。</p>
+        <div data-ai-slot="card" class="author-card-host"></div>
+      </section>
 
-    <section class="panel" aria-labelledby="contact-title">
-      <h2 id="contact-title">落地页联系模块 · 站点页脚 <span class="tag">landing-contact.html</span></h2>
-      <p class="hint">标准页脚范式：品牌栏 + 探索 / 法律与联系 + 版权条。保留 BlendProof 深色技术感与橙强调。</p>
-      <div id="landing-contact" class="landing-mount"></div>
-    </section>
+      <section class="panel" aria-labelledby="contact-title">
+        <h2 id="contact-title">落地页联系模块 · 站点页脚 <span class="tag">landingFooter</span></h2>
+        <p class="hint">标准页脚：品牌栏 + 探索 / 法律与联系 + 版权条（含法律弹窗）。</p>
+        <div data-ai-slot="footer" class="landing-mount"></div>
+      </section>
 
-    <section class="panel" aria-labelledby="text-title">
-      <h2 id="text-title">纯文本名片 <span class="tag">text-card.md</span></h2>
-      <pre id="text-card" class="text-card"></pre>
-    </section>
+      <section class="panel" aria-labelledby="text-title">
+        <h2 id="text-title">纯文本名片 <span class="tag">textCard</span></h2>
+        <div data-ai-slot="text"></div>
+      </section>
 
-    <section class="panel" aria-labelledby="readme-title">
-      <h2 id="readme-title">README 作者区（Markdown 源） <span class="tag">readme-author.md</span></h2>
-      <pre id="readme-md" class="text-card"></pre>
-      <button type="button" id="copy-readme" class="btn">复制 Markdown</button>
-    </section>
-  </main>
+      <section class="panel" aria-labelledby="readme-title">
+        <h2 id="readme-title">README 作者区（Markdown 源） <span class="tag">readmeAuthor</span></h2>
+        <div data-ai-slot="readme" id="readme-source"></div>
+        <button type="button" id="copy-readme" class="btn">复制 Markdown</button>
+      </section>
+    </main>
 
-  <footer class="site-footer">
-    <p>路径均相对 skill 根目录解析。仅供预览 author-info 输出，不是作者个人主页。</p>
-  </footer>
+    <footer class="site-footer">
+      <p>路径均相对 skill 根目录解析。index 仅整合；逻辑在 components/parts/。</p>
+    </footer>
 
-  <link rel="stylesheet" href="skills/author-info/components/interactive-card/interactive-card.css" />
-  <script src="skills/author-info/components/interactive-card/interactive-card.js"></script>
-  <script src="app.js"></script>
-</body>
+    <!-- 组件（可按需裁剪） -->
+    <script src="skills/author-info/components/parts/legal-modals.js"></script>
+    <script src="skills/author-info/components/parts/author-card.js"></script>
+    <script src="skills/author-info/components/parts/landing-footer.js"></script>
+    <script src="skills/author-info/components/parts/text-card.js"></script>
+    <script src="skills/author-info/components/parts/readme-author.js"></script>
+    <script src="skills/author-info/components/parts/data-status.js"></script>
+    <script src="skills/author-info/components/parts/interactive-preview.js"></script>
+    <script src="skills/author-info/components/interactive-card/interactive-card.js"></script>
+    <script src="skills/author-info/components/author-info-sdk.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

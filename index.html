@@ -27,6 +27,24 @@
       <p id="data-error" class="error" hidden></p>
     </section>
 
+    <section class="panel" aria-labelledby="interactive-title">
+      <h2 id="interactive-title">
+        导航栏交互作者卡
+        <span class="tag">components/interactive-card</span>
+      </h2>
+      <p class="hint">
+        与 image-compression「关于我」卡牌同款：悬停展开、邮箱分段下划线、图标复制、书本循环社交。
+        点右侧按钮弹出；也可看内联嵌入效果。
+      </p>
+      <div class="interactive-toolbar">
+        <button type="button" id="about-me-btn" class="about-launcher" title="关于我" aria-label="打开作者卡">
+          <img src="skills/author-info/components/interactive-card/assets/book.png" alt="" width="32" height="32" />
+        </button>
+        <span class="hint">← 点击打开弹层卡</span>
+      </div>
+      <div id="inline-card-host" class="inline-card-host" aria-label="内联作者卡"></div>
+    </section>
+
     <section class="panel" aria-labelledby="card-title">
       <h2 id="card-title">完整作者卡片 <span class="tag">author-card.md</span></h2>
       <article id="author-card" class="author-card"></article>
@@ -53,6 +71,8 @@
     <p>路径均相对 skill 根目录解析。仅供预览 author-info 输出，不是作者个人主页。</p>
   </footer>
 
+  <link rel="stylesheet" href="skills/author-info/components/interactive-card/interactive-card.css" />
+  <script src="skills/author-info/components/interactive-card/interactive-card.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

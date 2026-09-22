@@ -1,0 +1,483 @@
+/* Author Info interactive card — scope: .aic
+   Extracted & re-scoped from image-compression about-me-panel.css.
+   Use with interactive-card.html + interactive-card.js
+*/
+.aic-root {
+  --aic-primary: #6c5ce7;
+  --aic-text-primary: #2d3436;
+  --aic-text-dimmed: #b2bec3;
+  --aic-text-secondary: #636e72;
+  --aic-card-bg: #ffffff;
+  --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  --aic-bottom-bg: #2d3436;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
+    "Helvetica Neue", sans-serif;
+}
+
+.aic-root *,
+.aic-root *::before,
+.aic-root *::after {
+  box-sizing: border-box;
+}
+
+/* Trigger (navbar button) */
+.aic-trigger {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.aic-trigger:hover {
+  transform: scale(1.1);
+  filter: brightness(1.1);
+}
+
+.aic-trigger:active {
+  transform: scale(0.95);
+}
+
+/* Overlay + panel */
+.aic-overlay {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 9999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aic-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.aic-panel {
+  position: absolute;
+  width: 280px;
+  max-width: calc(100vw - 40px);
+  background: transparent;
+  transform: translateY(-20px) scale(0.95);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible;
+}
+
+.aic-overlay.is-open .aic-panel {
+  transform: translateY(0) scale(1);
+}
+
+/* Inline mode host */
+.aic-inline {
+  display: inline-block;
+}
+
+/* Card shell */
+.aic-card {
+  --aic-text-primary: #2d3436;
+  --aic-text-dimmed: #b2bec3;
+  --aic-text-secondary: #636e72;
+  --aic-card-bg: #ffffff;
+  --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  --aic-primary: #6c5ce7;
+  width: 280px;
+  height: 280px;
+  background: var(--aic-card-bg);
+  border-radius: 32px 32px 22px 22px;
+  padding: 3px;
+  position: relative;
+  box-shadow: var(--aic-card-shadow);
+  transition: all 0.5s ease-in-out, background-color 0.3s ease, border-color 0.3s ease,
+    box-shadow 0.3s ease;
+  overflow: hidden;
+  border: 2px solid var(--aic-text-secondary);
+  margin: 0 auto;
+  font-family: inherit;
+}
+
+.aic-card:hover {
+  border-radius: 55px 32px 32px 55px;
+}
+
+.aic-root.is-dark .aic-card {
+  --aic-text-primary: #e0e0e0;
+  --aic-text-dimmed: #666;
+  --aic-text-secondary: #999;
+  --aic-card-bg: #2a2a2a;
+  --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  --aic-bottom-bg: #1a1a1a;
+  background: #2a2a2a;
+  border-color: #999;
+}
+
+/* Owner name */
+.aic-owner-name {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--aic-text-primary);
+  opacity: 0;
+  transform: translateY(-15px) scale(0.9);
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out, color 0.3s ease;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aic-card:hover .aic-owner-name {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-delay: 0.4s;
+}
+
+.aic-card:hover .aic-owner-name::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  transform: skewX(-25deg);
+  left: -110%;
+  animation-name: aic-shimmer;
+  animation-duration: 2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 1;
+  animation-delay: 0.9s;
+}
+
+@keyframes aic-shimmer {
+  0% {
+    left: -110%;
+  }
+  40% {
+    left: 110%;
+  }
+  100% {
+    left: 110%;
+  }
+}
+
+/* Profile */
+.aic-profile {
+  position: absolute;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  top: 3px;
+  left: 3px;
+  border-radius: 29px;
+  z-index: 1;
+  overflow: hidden;
+  transition: all 0.5s ease-in-out 0.2s, z-index 0.5s ease-in-out 0.2s;
+  background-color: var(--aic-card-bg);
+}
+
+.aic-card:hover .aic-profile {
+  width: 100px;
+  height: 100px;
+  top: 10px;
+  left: 10px;
+  border-radius: 50%;
+  z-index: 3;
+  border: 7px solid var(--aic-text-secondary);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.5s ease-in-out, z-index 0.5s ease-in-out 0.1s;
+}
+
+.aic-profile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  transition: all 0.5s ease-in-out 0s;
+  transform: scale(1);
+}
+
+.aic-card:hover .aic-profile img {
+  transform: scale(1.25);
+  transition: all 0.5s ease-in-out 0.5s;
+}
+
+/* Bottom panel */
+.aic-bottom {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  right: 3px;
+  background: var(--aic-bottom-bg, #2d3436);
+  top: 86%;
+  border-radius: 19px;
+  z-index: 2;
+  box-shadow: rgba(0, 0, 0, 0.25) 0 5px 5px 0 inset;
+  overflow: hidden;
+  transition: top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0s,
+    border-radius 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0s, background-color 0.3s ease;
+}
+
+.aic-card:hover .aic-bottom {
+  top: 20%;
+  border-radius: 52px 29px 29px 52px;
+  padding-top: 78px;
+  transition: top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
+    border-radius 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
+    padding-top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s;
+}
+
+.aic-content {
+  position: absolute;
+  inset: 0 1.5rem;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: opacity 0.3s ease-in-out 0.4s, transform 0.3s ease-in-out 0.4s,
+    padding-top 0.3s ease-in-out 0.4s, padding-bottom 0.3s ease-in-out 0.4s;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+}
+
+.aic-card:hover .aic-content {
+  opacity: 1;
+  transform: translateY(0);
+  padding-top: 80px;
+  padding-bottom: 30px;
+  justify-content: flex-start;
+}
+
+/* Email segments */
+.aic-email-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.aic-email {
+  font-size: 1.2rem;
+  white-space: nowrap;
+  letter-spacing: 0.08em;
+  display: inline-flex;
+  justify-content: center;
+  align-items: baseline;
+  color: #ffffff;
+}
+
+.aic-email-text {
+  display: inline-flex;
+  position: relative;
+  vertical-align: baseline;
+  white-space: nowrap;
+  align-items: baseline;
+}
+
+.aic-seg {
+  display: inline;
+  vertical-align: baseline;
+  transition: color 0.3s ease-in-out, opacity 0.3s ease-in-out;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.aic-seg.is-highlight {
+  color: var(--aic-primary);
+  opacity: 1;
+}
+
+.aic-seg.is-dimmed {
+  color: var(--aic-text-dimmed);
+  opacity: 0.6;
+}
+
+.aic-seg-domain-user {
+  display: inline-block;
+  position: relative;
+  vertical-align: bottom;
+  height: 1.2em;
+  overflow: hidden;
+}
+
+.aic-seg-domain-user::before {
+  content: attr(data-sizer);
+  display: block;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.aic-scroll-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  transition: transform 0.4s ease-in-out;
+  transform: translateY(0);
+}
+
+.aic-seg-domain-user.is-scroll-up .aic-scroll-wrap {
+  transform: translateY(-1.2em);
+}
+
+.aic-scroll-item {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+}
+
+.aic-underline {
+  position: absolute;
+  bottom: -4px;
+  height: 2px;
+  background-color: var(--aic-primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.3s ease-in-out;
+  left: 0;
+  width: 0;
+}
+
+.aic-underline.is-visible {
+  transform: scaleX(1);
+}
+
+.aic-hover-label {
+  position: absolute;
+  top: 100%;
+  margin-top: 6px;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out, left 0.2s ease-out, color 0.3s ease;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.aic-hover-label.is-active {
+  opacity: 1;
+}
+
+.aic-hover-label.is-copied {
+  color: #4caf50 !important;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(76, 175, 80, 0.3);
+}
+
+.aic-desc {
+  font-size: 0.9rem;
+  color: #cccccc;
+  line-height: 1.4;
+  text-align: center;
+  margin-top: 2rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  transition: color 0.3s ease;
+}
+
+.aic-root.is-dark .aic-desc {
+  color: #b0b0b0;
+}
+
+.aic-icons {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.aic-bottom-bar {
+  position: absolute;
+  bottom: 0.3rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: bottom 0.3s ease-in-out 0.2s;
+}
+
+.aic-card:hover .aic-bottom-bar {
+  bottom: 1rem;
+}
+
+.aic-icon {
+  width: 30px;
+  height: 30px;
+  transition: transform 0.3s ease;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.aic-icon:hover {
+  transform: scale(2) translateY(-5px);
+}
+
+.aic-qr {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 15;
+  background: white;
+  padding: 8px;
+  object-fit: contain;
+}
+
+.aic-qr.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+
+@media (max-width: 480px) {
+  .aic-email-text {
+    font-size: 16px;
+  }
+
+  .aic-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .aic-icons {
+    gap: 12px;
+  }
+
+  .aic-qr {
+    width: 100px;
+    height: 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aic-overlay,
+  .aic-panel,
+  .aic-card,
+  .aic-profile,
+  .aic-bottom,
+  .aic-content,
+  .aic-seg,
+  .aic-underline,
+  .aic-icon {
+    transition: none !important;
+  }
+}

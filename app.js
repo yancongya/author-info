@@ -299,6 +299,35 @@
     readmeEl.textContent = md.join("\n");
   }
 
+  function mountInteractiveCards(cardConfig, lang) {
+    if (typeof window.AuthorInfoCard !== "function" && !window.AuthorInfoCard) return;
+    const API = window.AuthorInfoCard;
+    if (!API || !API.mount) return;
+
+    const options = {
+      base: "skills/author-info/",
+      assetBase: "skills/author-info/components/interactive-card/assets/",
+      lang: lang === "en" ? "en" : "zh",
+      dark: false,
+    };
+
+    try {
+      API.mount("#about-me-btn", cardConfig, Object.assign({ mode: "popover" }, options));
+    } catch (e) {
+      console.error("popover mount failed", e);
+    }
+
+    try {
+      const host = document.getElementById("inline-card-host");
+      if (host) {
+        host.innerHTML = "";
+        API.mount(host, cardConfig, Object.assign({ mode: "inline" }, options));
+      }
+    } catch (e) {
+      console.error("inline mount failed", e);
+    }
+  }
+
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(readmeEl.textContent);
@@ -314,11 +343,12 @@
   async function main() {
     const status = [];
     try {
-      const [profile, links, donate, projects] = await Promise.all([
+      const [profile, links, donate, projects, card] = await Promise.all([
         loadJson("profile.json"),
         loadJson("links.json"),
         loadJson("donate.json"),
         loadJson("projects.json"),
+        loadJson("card.json"),
       ]);
 
       const files = [
@@ -326,6 +356,7 @@
         ["links.json", links],
         ["donate.json", donate],
         ["projects.json", projects],
+        ["card.json", card],
       ];
       files.forEach(([name, data]) => {
         status.push({ ok: true, label: name, detail: "已加载 · last_updated " + (data.last_updated || "—") });
@@ -346,6 +377,7 @@
       renderLanding(profile, links, donate, lang);
       renderTextCard(profile, links, projects, donate, lang);
       renderReadme(profile, links, projects, donate, lang);
+      mountInteractiveCards(card, lang);
       errorEl.hidden = true;
     } catch (err) {
       setStatus(status);

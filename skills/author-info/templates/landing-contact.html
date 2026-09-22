@@ -1,340 +1,283 @@
 <!-- AI生成 -->
 <p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p><!--
-  落地页「联系 / 转化」模块 — 风格对齐 BlendProof landing
-  设计锚点：Blender 工具壳 / dark technical SaaS
-  · 底 #0f0f0f–#151515，面板 #1e1e1e，描边 #2e2e2e
-  · 强调 #e87d0d / #f39a35，圆角 4px，chrome 用等宽小字
-  定位：窄、快、转化导向。只放：一句话身份 + 主 CTA（邮件）+ 社交 mono 入口 + 可选赞助一行。
-  不要塞项目列表、长 bio、资料表 —— 那是 author-card.md 的职责。
-  用法：读取 profile.json + links.json + donate.json，替换 {{...}}。仅 enabled 打赏。
+  落地页「页脚联系」模块 — 对齐 BlendProof landing site-foot 结构，视觉再抛光
+  参考：F:\插件脚本开发\ref\BlendProof\landing\index.html（footer / .foot-*）
+  布局：品牌栏 1.5fr +「探索」+「法律与联系」；底部版权条
+  定位：站点页脚。不塞项目长文/资料表（那是 author-card.md）。
+  数据：profile.json + links.json + donate.json + legal.json
 -->
-<section class="bp-contact" id="contact" aria-labelledby="bp-contact-title">
-  <header class="bp-contact__chrome">
-    <span class="bp-contact__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="bp-contact__index">CONTACT</span>
-    <span class="bp-contact__name">author-info</span>
-    <em class="bp-contact__tag">LANDING BAND</em>
-  </header>
-
-  <div class="bp-contact__body">
-    <div class="bp-contact__copy">
-      <p class="bp-eyebrow">Get in touch</p>
-      <h2 id="bp-contact-title">和 <em>{{name}}</em> 聊聊</h2>
-      <p class="bp-lead">{{bio_zh}}</p>
-      <div class="bp-actions">
-        <a class="bp-btn bp-btn--primary" href="mailto:{{email}}">发邮件</a>
-        <a class="bp-btn" href="mailto:{{email}}">{{email}}</a>
+<footer class="site-foot" id="contact">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand__head">
+          <span class="foot-logo" aria-hidden="true">
+            <svg class="foot-logo__mark" viewBox="0 0 32 32">
+              <defs>
+                <linearGradient id="footMark" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F39A35"/>
+                  <stop offset="100%" stop-color="#E87D0D"/>
+                </linearGradient>
+              </defs>
+              <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#footMark)"/>
+              <text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">{{logo_letter}}</text>
+            </svg>
+          </span>
+          <div class="foot-brand__title">
+            <strong>{{name}}</strong>
+            <span class="foot-brand__role">{{role_zh}}</span>
+          </div>
+        </div>
+        <p class="foot-brand__lead">{{bio_zh}}<br>{{tagline_zh}}</p>
+        <p class="foot-dim">{{note_zh}}</p>
       </div>
+
+      <nav class="foot-col" aria-label="探索">
+        <b>探索</b>
+        <div class="foot-col__list">
+          {{#links}}<a class="foot-link" href="{{url}}" target="_blank" rel="noreferrer">
+            <span>{{display_name}}</span>
+            <i aria-hidden="true">↗</i>
+          </a>{{/links}}
+          {{#projects}}<a class="foot-link" href="{{url}}" target="_blank" rel="noreferrer">
+            <span>{{name}}</span>
+            <i aria-hidden="true">↗</i>
+          </a>{{/projects}}
+        </div>
+      </nav>
+
+      <nav class="foot-col" aria-label="法律与联系">
+        <b>法律与联系</b>
+        <div class="foot-col__list">
+          <button type="button" class="foot-link" data-legal-open="legal-privacy">隐私政策</button>
+          <button type="button" class="foot-link" data-legal-open="legal-terms">服务条款</button>
+          <a class="foot-link" href="mailto:{{email}}">{{email}}</a>
+          {{#donate_url}}<a class="foot-link" href="{{url}}" target="_blank" rel="noreferrer">
+            <span>{{display_name}}</span>
+            <i aria-hidden="true">↗</i>
+          </a>{{/donate_url}}
+        </div>
+        {{#donate_qrcode_only}}
+        <p class="foot-support">扫码支持 · {{display_name}}</p>
+        {{/donate_qrcode_only}}
+      </nav>
     </div>
 
-    <aside class="bp-contact__side" aria-label="社交与支持">
-      <p class="bp-side__label">Channels</p>
-      <ul class="bp-channels">
-        {{#links}}<li>
-          <a class="bp-channel" href="{{url}}" target="_blank" rel="noopener noreferrer">
-            <span class="bp-channel__key">{{display_name}}</span>
-            <span class="bp-channel__val">{{url}}</span>
-          </a>
-        </li>{{/links}}
-      </ul>
-      {{#donate_any}}
-      <p class="bp-side__label">Support</p>
-      <p class="bp-support">
-        {{#donate_url}}<a href="{{url}}" target="_blank" rel="noopener noreferrer">{{display_name}} →</a>{{/donate_url}}
-        {{#donate_qrcode_only}}<span class="bp-support__qr">扫码支持 · {{display_name}}</span>{{/donate_qrcode_only}}
-      </p>
-      {{/donate_any}}
-    </aside>
+    <div class="foot-bar">
+      <span>© {{year}} {{name}}. All rights reserved.</span>
+      <span class="mono">Built with {{stack_zh}}</span>
+    </div>
   </div>
+</footer>
 
-  <footer class="bp-contact__foot">
-    <p class="mono">{{name}} · {{email}}</p>
-    <p class="bp-contact__note">原始工程，不出本机 · 以 data/*.json 为准</p>
-  </footer>
-</section>
+<!-- 法律弹窗：templates/legal-modals.html + data/legal.json -->
 
 <style>
-  .bp-contact {
-    --bp-bg-deep: #0f0f0f;
-    --bp-bg: #151515;
-    --bp-panel: #1e1e1e;
-    --bp-border: #2e2e2e;
-    --bp-border-strong: #4a4a4a;
-    --bp-ink: #d6d6d6;
-    --bp-ink-bright: #f0f0f0;
-    --bp-muted: #a4a4a4;
-    --bp-faint: #858585;
+  .site-foot {
+    --bp-bg-deep: #0c0c0c;
+    --bp-band-deep: #101010;
+    --bp-border: #2a2a2a;
     --bp-accent: #e87d0d;
     --bp-accent-warm: #f39a35;
-    --bp-accent-well: #33291d;
     --bp-accent-edge: #76501f;
-    --bp-radius: 4px;
+    --bp-ink-bright: #f3f3f3;
+    --bp-muted: #a8a8a8;
+    --bp-faint: #6f6f6f;
     --bp-mono: ui-monospace, SFMono-Regular, Menlo, "Cascadia Mono", monospace;
+
+    padding: 42px 0 36px;
+    border-top: 2px solid var(--bp-accent-edge);
+    background:
+      radial-gradient(ellipse 55% 70% at 8% 0%, rgba(232, 125, 13, 0.07), transparent 55%),
+      var(--bp-band-deep);
+    color: var(--bp-faint);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
-    color: var(--bp-ink);
-    background: var(--bp-bg-deep);
-    border: 1px solid var(--bp-border);
-    border-radius: var(--bp-radius);
-    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.7;
   }
 
-  .bp-contact__chrome {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 20px;
-    border-bottom: 1px solid var(--bp-border);
-    background: rgba(40, 40, 40, 0.55);
-    user-select: none;
+  .site-foot .wrap {
+    width: min(1160px, 100% - 48px);
+    margin-inline: auto;
   }
 
-  .bp-contact__dots {
-    display: inline-flex;
-    gap: 4px;
-    margin-right: 4px;
-  }
+  .site-foot p { margin: 0 0 10px; }
 
-  .bp-contact__dots i {
-    width: 7px;
-    height: 7px;
-    border-radius: 2px;
-    background: #3d3d3d;
-  }
-
-  .bp-contact__dots i:first-child {
-    background: var(--bp-accent);
-  }
-
-  .bp-contact__index {
-    color: var(--bp-accent);
+  .site-foot .mono {
     font-family: var(--bp-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-  }
-
-  .bp-contact__name {
-    color: var(--bp-ink-bright);
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: 11.5px;
     letter-spacing: 0.02em;
   }
 
-  .bp-contact__tag {
-    margin-left: auto;
-    color: var(--bp-faint);
+  .foot-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 48px 40px;
+    padding: 8px 0 28px;
+    align-items: start;
+  }
+
+  .foot-brand__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .foot-logo {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .foot-logo__mark {
+    width: 36px;
+    height: 36px;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(232, 125, 13, 0.25));
+  }
+
+  .foot-brand__title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .foot-brand__title strong {
+    color: var(--bp-ink-bright);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .foot-brand__role {
+    color: var(--bp-accent-warm);
     font-family: var(--bp-mono);
-    font-size: 9px;
-    font-style: normal;
+    font-size: 10px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
-  .bp-contact__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 28px 36px;
-    padding: 32px 28px 28px;
-  }
-
-  .bp-eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 14px;
-    color: var(--bp-faint);
-    font-family: var(--bp-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-  }
-
-  .bp-eyebrow::before {
-    content: "";
-    width: 22px;
-    height: 1px;
-    background: var(--bp-accent);
-  }
-
-  .bp-contact h2 {
-    margin: 0 0 14px;
-    color: var(--bp-ink-bright);
-    font-size: clamp(1.6rem, 3vw, 2.1rem);
-    font-weight: 700;
-    line-height: 1.22;
-    letter-spacing: -0.022em;
-  }
-
-  .bp-contact h2 em {
-    font-style: normal;
-    color: var(--bp-accent);
-  }
-
-  .bp-lead {
-    margin: 0 0 24px;
-    max-width: 42ch;
-    color: var(--bp-muted);
-    font-size: 15px;
-    line-height: 1.68;
-  }
-
-  .bp-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .bp-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 42px;
-    padding: 0 20px;
-    border: 1px solid var(--bp-border-strong);
-    border-radius: var(--bp-radius);
-    background: #1a1a1a;
-    color: var(--bp-ink);
-    font-size: 14px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-  }
-
-  .bp-btn:hover {
-    background: #1b1b1b;
-    border-color: #5c5c5c;
-    transform: translateY(-1px);
-  }
-
-  .bp-btn--primary {
-    border-color: var(--bp-accent);
-    background: var(--bp-accent);
-    color: #fff;
-    font-weight: 600;
-  }
-
-  .bp-btn--primary:hover {
-    background: #f08a1a;
-    border-color: #f08a1a;
-  }
-
-  .bp-contact__side {
-    min-width: 0;
-    padding: 18px 18px 16px;
-    border: 1px solid var(--bp-border);
-    border-radius: var(--bp-radius);
-    background: var(--bp-panel);
-  }
-
-  .bp-side__label {
+  .foot-brand__lead {
     margin: 0 0 12px;
+    max-width: 36ch;
+    color: var(--bp-muted);
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+
+  .foot-dim {
+    margin: 0;
+    padding-left: 12px;
+    border-left: 2px solid var(--bp-accent-edge);
     color: var(--bp-faint);
+    font-size: 12px;
+    line-height: 1.65;
+    max-width: 40ch;
+  }
+
+  .foot-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .foot-col > b {
+    color: var(--bp-ink-bright);
     font-family: var(--bp-mono);
-    font-size: 9px;
+    font-size: 11px;
+    font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
-  .bp-side__label + .bp-side__label,
-  .bp-support {
-    margin-top: 18px;
+  .foot-col__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
-  .bp-channels {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 1px;
-    background: var(--bp-border);
-    border: 1px solid var(--bp-border);
-    border-radius: var(--bp-radius);
-    overflow: hidden;
-  }
-
-  .bp-channel {
-    display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 10px;
-    align-items: baseline;
-    padding: 10px 12px;
-    background: var(--bp-bg);
-    color: inherit;
+  .foot-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 18rem;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    padding: 7px 8px;
+    margin: 0 -8px;
+    color: var(--bp-muted);
+    font: inherit;
+    font-size: 13.5px;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .foot-link i {
+    font-style: normal;
     font-family: var(--bp-mono);
     font-size: 11px;
-    transition: background-color 0.18s ease;
-  }
-
-  .bp-channel:hover {
-    background: #1b1b1b;
-  }
-
-  .bp-channel__key {
-    color: var(--bp-accent-warm);
-  }
-
-  .bp-channel__val {
-    color: var(--bp-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .bp-support {
-    margin: 0;
-    font-family: var(--bp-mono);
-    font-size: 12px;
-  }
-
-  .bp-support a {
-    color: var(--bp-accent-warm);
-    text-decoration: none;
-  }
-
-  .bp-support a:hover {
-    color: var(--bp-accent);
-  }
-
-  .bp-support__qr {
     color: var(--bp-faint);
+    opacity: 0.55;
+    transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
   }
 
-  .bp-contact__foot {
+  .foot-link:hover {
+    color: var(--bp-ink-bright);
+    background: rgba(232, 125, 13, 0.06);
+  }
+
+  .foot-link:hover i {
+    color: var(--bp-accent-warm);
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+
+  .foot-support {
+    margin: 4px 0 0;
+    color: var(--bp-faint);
+    font-family: var(--bp-mono);
+    font-size: 11px;
+  }
+
+  .foot-bar {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
-    padding: 14px 20px 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 18px 0 8px;
     border-top: 1px solid var(--bp-border);
     color: var(--bp-faint);
-    font-size: 12px;
+    font-size: 12.5px;
   }
 
-  .bp-contact__foot .mono {
-    margin: 0;
-    font-family: var(--bp-mono);
-    font-size: 11px;
+  .foot-bar .mono {
+    color: var(--bp-faint);
   }
 
-  .bp-contact__note {
-    margin: 0;
-  }
-
-  @media (max-width: 720px) {
-    .bp-contact__body {
-      grid-template-columns: 1fr;
-      padding: 24px 18px;
+  @media (max-width: 860px) {
+    .foot-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      padding: 4px 0 22px;
     }
 
-    .bp-actions {
+    .foot-link {
+      max-width: none;
+    }
+
+    .foot-bar {
       flex-direction: column;
-    }
-
-    .bp-btn {
-      justify-content: center;
-    }
-
-    .bp-contact__tag {
-      display: none;
+      align-items: flex-start;
+      gap: 6px;
     }
   }
 </style>

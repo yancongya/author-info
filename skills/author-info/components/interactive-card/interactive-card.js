@@ -46,34 +46,48 @@
 
   function buildIcon(name, assetBase) {
     var img = el("img", "aic-icon", {
-      id: "aic-icon-" + name,
       alt: name,
+      draggable: "false",
       "data-static": assetBase + name + ".png",
       "data-animated": assetBase + name + ".webp",
       src: assetBase + name + ".png",
     });
+    img.style.cursor = "pointer";
+    img.style.userSelect = "none";
     return img;
   }
 
   function copyText(text) {
+    var value = String(text == null ? "" : text);
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
+      return navigator.clipboard.writeText(value).catch(function () {
+        return legacyCopy(value);
+      });
     }
+    return legacyCopy(value);
+  }
+
+  function legacyCopy(text) {
     return new Promise(function (resolve, reject) {
-      var ta = el("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
       try {
-        document.execCommand("copy");
-        resolve();
+        var ta = el("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.setAttribute("aria-hidden", "true");
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "0";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) resolve(text);
+        else reject(new Error("execCommand copy failed"));
       } catch (e) {
         reject(e);
-      } finally {
-        document.body.removeChild(ta);
       }
     });
   }
@@ -237,22 +251,36 @@
     }
 
     var copyTimer = null;
-    function flashLabel(label, restoreText) {
+    function flashLabel(label, restoreText, failed) {
       if (!label) return;
       if (copyTimer) clearTimeout(copyTimer);
-      label.textContent = pickI18n(labels.copied, lang) || "已复制";
+      label.textContent = failed
+        ? "复制失败"
+        : pickI18n(labels.copied, lang) || "已复制";
       label.classList.add("is-copied", "is-active");
+      if (failed) label.style.color = "#e18c7b";
       copyTimer = setTimeout(function () {
         label.textContent = restoreText;
         label.classList.remove("is-copied");
+        label.style.color = "";
         copyTimer = null;
-      }, 500);
+      }, 900);
     }
 
     function doCopy(text, label, restoreText) {
-      copyText(text).then(function () {
-        flashLabel(label, restoreText);
-      });
+      var value = typeof text === "function" ? text() : text;
+      if (value == null || value === "") {
+        flashLabel(label, restoreText, true);
+        return;
+      }
+      copyText(value)
+        .then(function () {
+          flashLabel(label, restoreText, false);
+        })
+        .catch(function (err) {
+          console.warn("AuthorInfoCard copy failed:", err);
+          flashLabel(label, restoreText, true);
+        });
     }
 
     function setIconAnimated(img, on) {
@@ -262,6 +290,14 @@
     }
 
     function wireIcon(img, cfg) {
+      function resolveCopyText() {
+        if (typeof cfg.copy === "function") return cfg.copy();
+        return cfg.copy;
+      }
+      function resolveRestore() {
+        return typeof cfg.labelText === "function" ? cfg.labelText() : cfg.labelText;
+      }
+
       img.addEventListener("mouseenter", function () {
         setIconAnimated(img, true);
         ensurePosition();
@@ -291,11 +327,27 @@
         resetFx();
         if (cfg.onLeave) cfg.onLeave();
       });
-      img.addEventListener("click", function (ev) {
-        if (cfg.onClick) cfg.onClick(ev);
-        else if (cfg.copy && cfg.label) {
-          doCopy(typeof cfg.copy === "function" ? cfg.copy() : cfg.copy, cfg.label, cfg.labelText());
+
+      function handleClick(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (cfg.onClick) {
+          cfg.onClick(ev, {
+            copy: resolveCopyText(),
+            restore: resolveRestore(),
+            doCopy: function (text, restore) {
+              doCopy(text, cfg.label, restore || resolveRestore());
+            },
+          });
+          return;
         }
+        doCopy(resolveCopyText(), cfg.label, resolveRestore());
+      }
+
+      img.addEventListener("click", handleClick);
+      // 触摸设备：避免只触发 hover
+      img.addEventListener("pointerup", function (ev) {
+        if (ev.pointerType === "touch") handleClick(ev);
       });
     }
 
@@ -310,10 +362,10 @@
       labelText: function () {
         return pickI18n(labels.wechat, lang);
       },
-      onClick: function (ev) {
-        ev.stopPropagation();
+      onClick: function (ev, helpers) {
         if (qrSrc) qr.classList.toggle("is-visible");
-        doCopy(copyCfg.wechat_id || local, labelWechat, pickI18n(labels.wechat, lang));
+        // 复制当前图标对应的微信号
+        helpers.doCopy(helpers.copy, helpers.restore);
       },
       onLeave: function () {
         qr.classList.remove("is-visible");
@@ -349,7 +401,7 @@
     var cycleIndex = 0;
 
     function applyCycle(index, animate) {
-      cycleIndex = index % cycle.length;
+      cycleIndex = ((index % cycle.length) + cycle.length) % cycle.length;
       var item = cycle[cycleIndex];
       var iconBase = assetBase + (item.icon || "book");
       iconCycle.setAttribute("data-static", iconBase + ".png");
@@ -379,11 +431,10 @@
       labelText: function () {
         return pickI18n(cycle[cycleIndex].label, lang);
       },
-      onClick: function (ev) {
-        ev.stopPropagation();
+      onClick: function (ev, helpers) {
+        // 先复制「当前」图标对应文本，再切换到下一账号
+        helpers.doCopy(helpers.copy, helpers.restore);
         applyCycle(cycleIndex + 1, true);
-        var item = cycle[cycleIndex];
-        doCopy(item.copy, labelCycle, pickI18n(item.label, lang));
       },
       onLeave: function () {
         segDomain.classList.remove("is-scroll-up");

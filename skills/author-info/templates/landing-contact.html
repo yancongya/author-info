@@ -57,6 +57,7 @@
 <!-- 法律弹窗：templates/legal-modals.html -->
 
 <style>
+  <!-- 深色默认；html[data-theme="light"] 或 .site-foot--light 切浅色 -->
   .site-foot {
     --f-bg: #111111;
     --f-rule: #76501f;
@@ -74,6 +75,18 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
     font-size: 13px;
     line-height: 1.65;
+  }
+
+  .site-foot--light,
+  html[data-theme="light"] .site-foot {
+    --f-bg: #f4f3f0;
+    --f-rule: #d8a35c;
+    --f-line: #dcdad4;
+    --f-ink: #191919;
+    --f-muted: #5d5d5d;
+    --f-faint: #8a8a8a;
+    --f-warm: #b4580a;
+    --f-accent: #c5630b;
   }
 
   .site-foot__inner {

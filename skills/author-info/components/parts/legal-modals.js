@@ -106,7 +106,9 @@
         "}" +
         ".legal__date{margin:0;padding-top:10px;color:" +
         faint +
-        ";font-family:ui-monospace,Menlo,monospace;font-size:10px}</style>"
+        ";font-family:ui-monospace,Menlo,monospace;font-size:10px}" +
+        "@media(max-width:640px){.legal-modal{width:calc(100vw - 24px)}.legal-modal__head{padding:12px 14px}.legal-modal__close{width:44px;height:44px;font-size:14px}.legal__body{padding:4px 14px 18px;max-height:70vh}}" +
+        "</style>"
       );
     },
     wire: function (root) {

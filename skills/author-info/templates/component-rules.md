@@ -19,6 +19,8 @@
    语言/主题用 `setLang` / `setTheme` 触发全量 `rerender`，part 不自建状态机。
 6. **可单独引用**  
    新 part 可被其他项目只引 `parts/<name>.js` + `author-info-sdk.js`，不必带上整个预览页。
+7. **必须适配手机（强制）**  
+   每个 part 样式内自带 `@media (max-width: 640px)`（必要时 400px）；多列改单列、触控目标 ≥ 40px、长 URL `word-break`、禁止横向撑破。交互卡 / 弹窗小屏单独收紧。
 
 ## 新板块清单
 

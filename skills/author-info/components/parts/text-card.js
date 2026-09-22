@@ -42,6 +42,7 @@
         ctx.escapeHtml(lines.join("\n")) +
         "</pre>" +
         "<style>.ai-text-card{margin:0;padding:1rem;background:#1c1b19;color:#f4f0ea;border-radius:10px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;line-height:1.55;overflow-x:auto;white-space:pre-wrap;word-break:break-word}" +
+        "@media(max-width:640px){.ai-text-card{padding:.75rem;font-size:.78rem;border-radius:8px}}" +
         "html[data-ai-theme=light] .ai-text-card,body.theme-light .ai-text-card{background:#1c1b19}</style>";
     },
   };

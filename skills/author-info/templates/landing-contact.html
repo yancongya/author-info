@@ -1,128 +1,55 @@
 <!-- AI生成 -->
 <p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p><!--
-  落地页联系模块 · 站点页脚 — COMPLETE REDESIGN
-  概念：Studio Console / 片尾字幕台
-  锚点：Blender viewport chrome × Swiss 电影片尾 credit roll
-  （保留 BlendProof 血统：橙强调、深色技术感、mono 标签、法律弹窗；不复刻其三栏页脚）
-
-  结构：
-    ① status rail   — mono 状态芯片（年份 / 状态 / 身份）
-    ② identity slab — 超大姓名 + 角色 + 简介 + 附注
-    ③ contact desk  — 编号指令行（01 探索 / 02 法律与联系）
-    ④ credit bar    — 版权 + 技术栈签名
-
+  落地页联系模块 · 站点页脚
+  范式：真实 site footer（品牌栏 + 链接栏 + 版权条），不是页面 hero/console 区块。
+  视觉：BlendProof 血统（深色技术感 + 橙强调 + mono 细节），按高端产品页脚完整抛光。
   数据：profile.json + links.json + donate.json + legal.json
-  可选 profile 字段：status_zh / open_to_zh
 -->
-<footer class="studio-foot" id="contact">
-  <div class="studio-foot__grid" aria-hidden="true"></div>
-
-  <div class="studio-foot__inner">
-    <!-- ① status rail -->
-    <div class="sf-rail">
-      <span class="sf-chip sf-chip--live"><i></i>CONTACT DESK</span>
-      <span class="sf-chip">YEAR · {{year}}</span>
-      <span class="sf-chip">{{status_zh}}</span>
-      <span class="sf-chip sf-chip--ghost">{{open_to_zh}}</span>
-    </div>
-
-    <!-- ② + ③ main -->
-    <div class="sf-main">
-      <section class="sf-identity">
-        <div class="sf-identity__mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64">
-            <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sfGrad)"/>
-            <text x="32" y="41" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">{{logo_letter}}</text>
-          </svg>
-          <svg width="0" height="0" aria-hidden="true">
+<footer class="site-foot" id="contact">
+  <div class="site-foot__inner">
+    <div class="site-foot__top">
+      <!-- 品牌 -->
+      <div class="sf-brand">
+        <a class="sf-brand__logo" href="#contact" aria-label="{{name}}">
+          <svg class="sf-brand__mark" viewBox="0 0 40 40" aria-hidden="true">
             <defs>
-              <linearGradient id="sfGrad" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="sfMark" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#F39A35"/>
                 <stop offset="100%" stop-color="#E87D0D"/>
               </linearGradient>
             </defs>
+            <rect width="40" height="40" rx="10" fill="url(#sfMark)"/>
+            <text x="20" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">{{logo_letter}}</text>
           </svg>
-        </div>
-
-        <p class="sf-eyebrow">{{role_zh}}</p>
-        <h2 class="sf-name">{{name}}<span class="sf-name__rule"></span></h2>
-        <p class="sf-lead">{{bio_zh}}</p>
-        <p class="sf-note">{{note_zh}}</p>
-
-        <a class="sf-mail" href="mailto:{{email}}">
-          <span class="sf-mail__label">MAIL</span>
-          <span class="sf-mail__addr">{{email}}</span>
-          <span class="sf-mail__cue" aria-hidden="true">→</span>
+          <span class="sf-brand__name">{{name}}</span>
         </a>
-      </section>
+        <p class="sf-brand__desc">{{bio_zh}}<br>{{tagline_zh}}</p>
+        <p class="sf-brand__note">{{note_zh}}</p>
+      </div>
 
-      <section class="sf-desk" aria-label="联系与链接">
-        <div class="sf-block">
-          <header class="sf-block__head">
-            <span class="sf-index">01</span>
-            <h3>探索</h3>
-          </header>
-          <ul class="sf-rows">
-            {{#links}}<li>
-              <a class="sf-row" href="{{url}}" target="_blank" rel="noreferrer">
-                <span class="sf-row__key">{{display_name}}</span>
-                <span class="sf-row__val">{{url}}</span>
-                <span class="sf-row__cue" aria-hidden="true">↗</span>
-              </a>
-            </li>{{/links}}
-            {{#projects}}<li>
-              <a class="sf-row" href="{{url}}" target="_blank" rel="noreferrer">
-                <span class="sf-row__key">{{name}}</span>
-                <span class="sf-row__val">{{description_zh}}</span>
-                <span class="sf-row__cue" aria-hidden="true">↗</span>
-              </a>
-            </li>{{/projects}}
-          </ul>
-        </div>
+      <!-- 链接栏 -->
+      <nav class="sf-col" aria-labelledby="sf-col-explore">
+        <h2 class="sf-col__title" id="sf-col-explore">探索</h2>
+        <ul class="sf-col__list">
+          {{#links}}<li><a href="{{url}}" target="_blank" rel="noreferrer">{{display_name}}</a></li>{{/links}}
+          {{#projects}}<li><a href="{{url}}" target="_blank" rel="noreferrer">{{name}}</a></li>{{/projects}}
+        </ul>
+      </nav>
 
-        <div class="sf-block">
-          <header class="sf-block__head">
-            <span class="sf-index">02</span>
-            <h3>法律与联系</h3>
-          </header>
-          <ul class="sf-rows">
-            <li>
-              <button type="button" class="sf-row" data-legal-open="legal-privacy">
-                <span class="sf-row__key">隐私政策</span>
-                <span class="sf-row__val">PRIVACY</span>
-                <span class="sf-row__cue" aria-hidden="true">◇</span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="sf-row" data-legal-open="legal-terms">
-                <span class="sf-row__key">服务条款</span>
-                <span class="sf-row__val">TERMS</span>
-                <span class="sf-row__cue" aria-hidden="true">◇</span>
-              </button>
-            </li>
-            <li>
-              <a class="sf-row" href="mailto:{{email}}">
-                <span class="sf-row__key">邮箱</span>
-                <span class="sf-row__val">{{email}}</span>
-                <span class="sf-row__cue" aria-hidden="true">→</span>
-              </a>
-            </li>
-            {{#donate_url}}<li>
-              <a class="sf-row" href="{{url}}" target="_blank" rel="noreferrer">
-                <span class="sf-row__key">支持作者</span>
-                <span class="sf-row__val">{{display_name}}</span>
-                <span class="sf-row__cue" aria-hidden="true">↗</span>
-              </a>
-            </li>{{/donate_url}}
-          </ul>
-        </div>
-      </section>
+      <nav class="sf-col" aria-labelledby="sf-col-legal">
+        <h2 class="sf-col__title" id="sf-col-legal">法律与联系</h2>
+        <ul class="sf-col__list">
+          <li><button type="button" data-legal-open="legal-privacy">隐私政策</button></li>
+          <li><button type="button" data-legal-open="legal-terms">服务条款</button></li>
+          <li><a href="mailto:{{email}}">{{email}}</a></li>
+          {{#donate_url}}<li><a href="{{url}}" target="_blank" rel="noreferrer">{{display_name}}</a></li>{{/donate_url}}
+        </ul>
+      </nav>
     </div>
 
-    <!-- ④ credit bar -->
-    <div class="sf-credit">
-      <span>© {{year}} {{name}}. All rights reserved.</span>
-      <span class="sf-credit__stack">Built with {{stack_zh}}</span>
+    <div class="site-foot__bottom">
+      <span class="sf-copy">© {{year}} {{name}}. All rights reserved.</span>
+      <span class="sf-stack">Built with {{stack_zh}}</span>
     </div>
   </div>
 </footer>
@@ -130,342 +57,162 @@
 <!-- 法律弹窗：templates/legal-modals.html -->
 
 <style>
-  .studio-foot {
-    --sf-bg: #0b0b0c;
-    --sf-surface: #121214;
-    --sf-line: #2a2a2e;
-    --sf-ink: #f2f1ee;
-    --sf-muted: #9a9690;
-    --sf-faint: #6c6a68;
-    --sf-accent: #e87d0d;
-    --sf-warm: #f39a35;
-    --sf-well: #3a2a18;
-    --sf-mono: ui-monospace, SFMono-Regular, Menlo, "Cascadia Mono", monospace;
-    --sf-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  .site-foot {
+    --f-bg: #111111;
+    --f-rule: #76501f;
+    --f-line: #2c2c2c;
+    --f-ink: #f0f0f0;
+    --f-muted: #a3a3a3;
+    --f-faint: #7a7a7a;
+    --f-accent: #e87d0d;
+    --f-warm: #f39a35;
+    --f-mono: ui-monospace, SFMono-Regular, Menlo, "Cascadia Mono", monospace;
 
-    position: relative;
-    isolation: isolate;
-    padding: 0;
-    border-top: 2px solid var(--sf-accent);
-    background: var(--sf-bg);
-    color: var(--sf-muted);
-    font-family: var(--sf-sans);
-    overflow: hidden;
+    border-top: 2px solid var(--f-rule);
+    background: var(--f-bg);
+    color: var(--f-faint);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
   }
 
-  .studio-foot__grid {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 20%, transparent 75%);
-    pointer-events: none;
-  }
-
-  .studio-foot__inner {
-    position: relative;
-    z-index: 1;
-    width: min(1120px, calc(100% - 48px));
+  .site-foot__inner {
+    width: min(1160px, calc(100% - 48px));
     margin: 0 auto;
-    padding: 28px 0 36px;
   }
 
-  /* ① status rail */
-  .sf-rail {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 36px;
+  .site-foot__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 48px 40px;
+    padding: 48px 0 40px;
+    align-items: start;
   }
 
-  .sf-chip {
+  /* 品牌栏 */
+  .sf-brand__logo {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 26px;
-    padding: 0 10px;
-    border: 1px solid var(--sf-line);
-    border-radius: 999px;
-    background: var(--sf-surface);
-    color: var(--sf-faint);
-    font-family: var(--sf-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    gap: 10px;
+    margin-bottom: 16px;
+    text-decoration: none;
+    color: inherit;
   }
 
-  .sf-chip--live {
-    color: var(--sf-warm);
-    border-color: #76501f;
-    background: var(--sf-well);
-  }
-
-  .sf-chip--live i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #5dca6a;
-    box-shadow: 0 0 0 3px rgba(93, 202, 106, 0.15);
-  }
-
-  .sf-chip--ghost {
-    border-style: dashed;
-  }
-
-  /* ② + ③ main grid */
-  .sf-main {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 48px 56px;
-    align-items: start;
-    padding-bottom: 40px;
-  }
-
-  /* identity slab */
-  .sf-identity__mark {
-    width: 56px;
-    height: 56px;
-    margin-bottom: 20px;
-  }
-
-  .sf-identity__mark svg {
-    width: 56px;
-    height: 56px;
+  .sf-brand__mark {
+    width: 28px;
+    height: 28px;
     display: block;
-    filter: drop-shadow(0 10px 24px rgba(232, 125, 13, 0.28));
+    flex-shrink: 0;
   }
 
-  .sf-eyebrow {
-    margin: 0 0 10px;
-    color: var(--sf-warm);
-    font-family: var(--sf-mono);
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-
-  .sf-name {
-    position: relative;
-    margin: 0 0 18px;
-    color: var(--sf-ink);
-    font-size: clamp(2.4rem, 5vw, 3.6rem);
+  .sf-brand__name {
+    color: var(--f-ink);
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
+    letter-spacing: -0.01em;
   }
 
-  .sf-name__rule {
-    display: block;
-    width: 72px;
-    height: 3px;
-    margin-top: 14px;
-    background: linear-gradient(90deg, var(--sf-warm), var(--sf-accent));
-  }
-
-  .sf-lead {
+  .sf-brand__desc {
     margin: 0 0 14px;
     max-width: 34ch;
-    color: var(--sf-muted);
-    font-size: 15px;
-    line-height: 1.7;
+    color: var(--f-muted);
+    font-size: 13.5px;
+    line-height: 1.75;
   }
 
-  .sf-note {
-    margin: 0 0 28px;
-    max-width: 38ch;
-    color: var(--sf-faint);
-    font-family: var(--sf-mono);
-    font-size: 11px;
-    line-height: 1.7;
-    letter-spacing: 0.02em;
-  }
-
-  .sf-mail {
-    display: inline-grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 14px;
-    min-width: min(100%, 360px);
-    padding: 14px 16px;
-    border: 1px solid var(--sf-line);
-    border-radius: 10px;
-    background: var(--sf-surface);
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
-  }
-
-  .sf-mail:hover {
-    border-color: var(--sf-accent);
-    background: #17140f;
-    transform: translateY(-1px);
-  }
-
-  .sf-mail__label {
-    color: var(--sf-warm);
-    font-family: var(--sf-mono);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-  }
-
-  .sf-mail__addr {
-    color: var(--sf-ink);
-    font-family: var(--sf-mono);
-    font-size: 13px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sf-mail__cue {
-    color: var(--sf-warm);
-    font-family: var(--sf-mono);
-    transition: transform 0.18s ease;
-  }
-
-  .sf-mail:hover .sf-mail__cue {
-    transform: translateX(3px);
-  }
-
-  /* contact desk */
-  .sf-desk {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-
-  .sf-block__head {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .sf-index {
-    color: var(--sf-accent);
-    font-family: var(--sf-mono);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-  }
-
-  .sf-block__head h3 {
+  .sf-brand__note {
     margin: 0;
-    color: var(--sf-ink);
-    font-size: 13px;
+    max-width: 38ch;
+    color: var(--f-faint);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+  }
+
+  /* 链接栏 */
+  .sf-col__title {
+    margin: 2px 0 16px;
+    color: var(--f-ink);
+    font-family: var(--f-mono);
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
-  .sf-rows {
+  .sf-col__list {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--sf-line);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
   }
 
-  .sf-rows li {
-    border-bottom: 1px solid var(--sf-line);
-  }
-
-  .sf-row {
-    display: grid;
-    grid-template-columns: minmax(6.5rem, 0.35fr) minmax(0, 1fr) auto;
-    gap: 12px 16px;
-    align-items: baseline;
-    width: 100%;
-    padding: 12px 10px 12px 12px;
+  .sf-col a,
+  .sf-col button {
+    display: inline-block;
     border: 0;
-    border-left: 2px solid transparent;
-    background: transparent;
-    color: inherit;
+    background: none;
+    padding: 0;
+    color: var(--f-muted);
     font: inherit;
+    font-size: 13.5px;
+    line-height: 1.45;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: color 0.15s ease;
   }
 
-  .sf-row__key {
-    color: var(--sf-ink);
-    font-size: 13.5px;
-    font-weight: 550;
+  .sf-col a:hover,
+  .sf-col button:hover {
+    color: var(--f-warm);
   }
 
-  .sf-row__val {
-    min-width: 0;
-    color: var(--sf-faint);
-    font-family: var(--sf-mono);
-    font-size: 11px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sf-row__cue {
-    color: var(--sf-faint);
-    font-family: var(--sf-mono);
-    font-size: 12px;
-    opacity: 0.5;
-    transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
-  }
-
-  .sf-row:hover {
-    background: rgba(232, 125, 13, 0.05);
-    border-left-color: var(--sf-accent);
-  }
-
-  .sf-row:hover .sf-row__cue {
-    color: var(--sf-warm);
-    opacity: 1;
-    transform: translate(2px, -1px);
-  }
-
-  /* ④ credit bar */
-  .sf-credit {
+  /* 版权条 */
+  .site-foot__bottom {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 10px 20px;
-    padding-top: 18px;
-    border-top: 1px solid var(--sf-line);
-    color: var(--sf-faint);
-    font-family: var(--sf-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    gap: 10px 24px;
+    padding: 18px 0 28px;
+    border-top: 1px solid var(--f-line);
   }
 
-  .sf-credit__stack {
-    color: var(--sf-faint);
-    opacity: 0.85;
+  .sf-copy {
+    color: var(--f-faint);
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .sf-stack {
+    color: var(--f-faint);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    opacity: 0.9;
   }
 
   @media (max-width: 860px) {
-    .studio-foot__inner {
-      width: min(100% - 32px, 1120px);
-      padding: 22px 0 28px;
+    .site-foot__inner {
+      width: min(100% - 32px, 1160px);
     }
 
-    .sf-main {
-      grid-template-columns: 1fr;
-      gap: 36px;
+    .site-foot__top {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+      padding: 36px 0 28px;
     }
 
-    .sf-row {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .sf-row__val {
-      grid-column: 1 / -1;
-      white-space: normal;
-    }
-
-    .sf-mail {
-      min-width: 0;
-      width: 100%;
+    .site-foot__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
     }
   }
 </style>

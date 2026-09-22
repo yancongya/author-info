@@ -412,8 +412,9 @@ code {
   margin-inline: -0.25rem;
 }
 
-.landing-mount .studio-foot {
+.landing-mount .site-foot {
   border-radius: 12px;
+  overflow: hidden;
 }
 
 .landing-mount .author-contact {

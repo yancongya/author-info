@@ -1,0 +1,47 @@
+<!-- AI生成 -->
+<p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p><!--
+  author-info · interactive-card  (navbar About-Me card)
+
+  集成步骤（任选一种模式）：
+  1) 弹层模式（导航栏按钮，点击弹出）
+     - 在导航栏放一个 trigger（img/button），id 随意
+     - 引入 interactive-card.css / interactive-card.js
+     - AuthorInfoCard.mount('#about-me-btn', config, { mode: 'popover', base: '<skill或站点根>', assetBase: '<...>/assets/' })
+  2) 内联模式（直接嵌在页面某处）
+     - AuthorInfoCard.mount('#card-host', config, { mode: 'inline', ... })
+
+  config 来源：skills/author-info/data/card.json
+  头像/二维码路径相对 base 解析；图标相对 assetBase 解析。
+  完整样式与行为见同目录 interactive-card.css / interactive-card.js。
+-->
+
+<!-- ① 导航栏触发器（弹层模式） -->
+<img
+  id="about-me-btn"
+  class="aic-trigger"
+  src="./assets/book.png"
+  alt="关于我"
+  title="关于我"
+/>
+
+<!-- ② 内联容器（内联模式时使用） -->
+<div id="card-host"></div>
+
+<!-- ③ 资源引用（按你的项目调整路径） -->
+<link rel="stylesheet" href="./interactive-card.css" />
+<script src="./interactive-card.js"></script>
+<script>
+  // 示例：从 data/card.json 加载后挂载（也可直接内嵌 config 对象）
+  fetch("../data/card.json")
+    .then(function (r) {
+      return r.json();
+    })
+    .then(function (config) {
+      AuthorInfoCard.mount("#about-me-btn", config, {
+        mode: "popover",
+        base: "../", // avatar / wechat_qrcode 相对 skill 根
+        assetBase: "./assets/",
+        lang: "zh",
+      });
+    });
+</script>

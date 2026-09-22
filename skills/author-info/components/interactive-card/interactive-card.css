@@ -61,7 +61,7 @@
 
 .aic-panel {
   position: absolute;
-  width: 280px;
+  width: 360px;
   max-width: calc(100vw - 40px);
   background: transparent;
   transform: translateY(-20px) scale(0.95);
@@ -86,8 +86,9 @@
   --aic-card-bg: #ffffff;
   --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
   --aic-primary: #6c5ce7;
-  width: 280px;
-  height: 280px;
+  /* 扁平横卡：约 1.7:1 */
+  width: 340px;
+  height: 196px;
   background: var(--aic-card-bg);
   border-radius: 32px 32px 22px 22px;
   padding: 3px;
@@ -181,13 +182,13 @@
 }
 
 .aic-card:hover .aic-profile {
-  width: 100px;
-  height: 100px;
-  top: 10px;
-  left: 10px;
+  width: 72px;
+  height: 72px;
+  top: 12px;
+  left: 12px;
   border-radius: 50%;
   z-index: 3;
-  border: 7px solid var(--aic-text-secondary);
+  border: 5px solid var(--aic-text-secondary);
   box-shadow: 0 3px 3px rgba(0, 0, 0, 0.1);
   transition: all 0.5s ease-in-out, z-index 0.5s ease-in-out 0.1s;
 }
@@ -214,7 +215,7 @@
   left: 3px;
   right: 3px;
   background: var(--aic-bottom-bg, #2d3436);
-  top: 86%;
+  top: 72%;
   border-radius: 19px;
   z-index: 2;
   box-shadow: rgba(0, 0, 0, 0.25) 0 5px 5px 0 inset;
@@ -224,9 +225,9 @@
 }
 
 .aic-card:hover .aic-bottom {
-  top: 20%;
-  border-radius: 52px 29px 29px 52px;
-  padding-top: 78px;
+  top: 28%;
+  border-radius: 40px 22px 22px 40px;
+  padding-top: 52px;
   transition: top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
     border-radius 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
     padding-top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s;
@@ -249,8 +250,8 @@
 .aic-card:hover .aic-content {
   opacity: 1;
   transform: translateY(0);
-  padding-top: 80px;
-  padding-bottom: 30px;
+  padding-top: 48px;
+  padding-bottom: 22px;
   justify-content: flex-start;
 }
 
@@ -454,12 +455,12 @@
   }
 
   .aic-card {
-    width: min(280px, calc(100vw - 32px));
-    height: 280px;
+    width: min(340px, calc(100vw - 32px));
+    height: 188px;
   }
 
   .aic-panel {
-    width: min(300px, calc(100vw - 24px));
+    width: min(360px, calc(100vw - 24px));
   }
 
   .aic-icon {
@@ -481,14 +482,37 @@
   }
 
   .aic-desc {
-    font-size: 0.82rem;
-    margin-top: 1.4rem;
+    font-size: 0.8rem;
+    margin-top: 1rem;
+    line-height: 1.35;
   }
 
   .aic-owner-name {
+    font-size: 0.95rem;
+    top: 10px;
+    right: 12px;
+  }
+
+  .aic-card:hover .aic-profile {
+    width: 56px;
+    height: 56px;
+    top: 10px;
+    left: 10px;
+    border-width: 4px;
+  }
+
+  .aic-card:hover .aic-bottom {
+    top: 32%;
+    padding-top: 42px;
+  }
+
+  .aic-card:hover .aic-content {
+    padding-top: 40px;
+    padding-bottom: 18px;
+  }
+
+  .aic-email {
     font-size: 1rem;
-    top: 12px;
-    right: 14px;
   }
 }
 

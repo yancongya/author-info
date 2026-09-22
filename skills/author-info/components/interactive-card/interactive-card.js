@@ -345,10 +345,6 @@
       }
 
       img.addEventListener("click", handleClick);
-      // 触摸设备：避免只触发 hover
-      img.addEventListener("pointerup", function (ev) {
-        if (ev.pointerType === "touch") handleClick(ev);
-      });
     }
 
     wireIcon(iconWechat, {

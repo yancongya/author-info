@@ -126,6 +126,89 @@
       "additionalProperties": false
     },
     {
+      "title": "card.json",
+      "type": "object",
+      "description": "components/interactive-card 配置。路径相对 skill 根目录。",
+      "properties": {
+        "schema_version": { "type": "string" },
+        "last_updated": { "type": "string" },
+        "note": { "type": "string" },
+        "owner_name": { "type": "string", "description": "卡片右上角展示名" },
+        "description": {
+          "description": "卡片简介",
+          "oneOf": [{ "type": "string" }, { "$ref": "#/definitions/i18n_text" }]
+        },
+        "email_display": {
+          "type": "object",
+          "description": "邮箱装饰分段（用于下划线交互）",
+          "properties": {
+            "local": { "type": "string" },
+            "domain_user": { "type": "string" },
+            "domain_suffix": { "type": "string" },
+            "scroll_names": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        },
+        "copy": {
+          "type": "object",
+          "description": "图标点击时复制的字符串",
+          "properties": {
+            "wechat_id": { "type": "string" },
+            "email": { "type": "string" },
+            "website": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "avatar": { "type": "string" },
+        "wechat_qrcode": { "type": "string" },
+        "cycle": {
+          "type": "array",
+          "description": "书本图标循环账号（小红书/B站/爱发电等）",
+          "items": {
+            "type": "object",
+            "required": ["copy"],
+            "properties": {
+              "id": { "type": "string" },
+              "icon": { "type": "string", "enum": ["book", "bilibili", "aifadian", "wechat", "mail", "link"] },
+              "label": {
+                "oneOf": [{ "type": "string" }, { "$ref": "#/definitions/i18n_text" }]
+              },
+              "display": { "type": "string", "description": "域名滚动位显示名" },
+              "copy": { "type": "string", "description": "点击复制内容" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "labels": {
+          "type": "object",
+          "description": "悬浮标签文案",
+          "additionalProperties": {
+            "oneOf": [{ "type": "string" }, { "$ref": "#/definitions/i18n_text" }]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "title": "legal.json",
+      "type": "object",
+      "description": "隐私政策 / 服务条款。可用 {{product_name}} {{contact_email}} 占位。",
+      "properties": {
+        "schema_version": { "type": "string" },
+        "last_updated": { "type": "string" },
+        "note": { "type": "string" },
+        "effective_date": { "type": "string" },
+        "contact_email": { "type": "string" },
+        "product_name": { "type": "string" },
+        "privacy": { "type": "object" },
+        "terms": { "type": "object" },
+        "notice": {
+          "oneOf": [{ "type": "string" }, { "$ref": "#/definitions/i18n_text" }]
+        }
+      },
+      "additionalProperties": true
+    },
+    {
       "title": "projects.json",
       "type": "object",
       "required": ["projects"],

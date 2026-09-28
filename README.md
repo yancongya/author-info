@@ -39,12 +39,25 @@ skills/author-info/
 │   ├── projects.json        # 代表作列表
 │   ├── schema.json          # 字段说明与校验约定
 │   └── resources/           # avatar、收款码图片
-└── templates/
-    ├── text-card.md         # 纯文本名片
-    ├── readme-author.md     # README 作者区 + 打赏
-    ├── donate-block.md      # 仅打赏区块
-    ├── landing-contact.html # 落地页联系模块
-    └── author-card.md       # 完整作者卡片
+├── templates/
+│   ├── text-card.md         # 纯文本名片
+│   ├── readme-author.md     # README 作者区 + 打赏
+│   ├── donate-block.md      # 仅打赏区块
+│   ├── landing-contact.html # 站点页脚（品牌/探索/法律与联系）
+│   ├── author-card.md       # 作者资料档案（全量，含项目）
+│   ├── interactive-card-embed.md
+│   └── legal-modals.html    # 隐私政策 / 服务条款弹窗
+└── components/
+    ├── interactive-card/    # 导航栏「关于我」交互卡
+    ├── parts/               # 原子组件（每板块一文件，新板块必须加在这里）
+    │   ├── author-card.js
+    │   ├── landing-footer.js
+    │   ├── text-card.js
+    │   ├── readme-author.js
+    │   ├── legal-modals.js
+    │   ├── data-status.js
+    │   └── interactive-preview.js
+    └── author-info-sdk.js   # 统一对接 SDK
 ```
 
 ---
@@ -66,6 +79,8 @@ skills/author-info/
 | `links.json` | GitHub、B站、小红书等链接 |
 | `donate.json` | 支付宝、微信、爱发电等打赏方式 |
 | `projects.json` | 代表作 / 项目 |
+| `card.json` | 交互作者卡文案 / 循环账号 / 邮箱分段 |
+| `legal.json` | 隐私政策 / 服务条款结构化文案 |
 | `resources/` | 头像、收款码图片 |
 
 约定：
@@ -112,11 +127,41 @@ Windows 上用户目录一般在 `C:\Users\<你>\`。部分工具也可能读取
 | 获取作者基本信息 | 读 `profile.json`，输出名片 |
 | 作者的 GitHub 是什么 | 读 `links.json`，给出对应链接 |
 | 在 README 里加作者区和打赏 | 套 `templates/readme-author.md` |
-| 生成落地页联系方式模块 | 套 `templates/landing-contact.html` |
+| 生成落地页联系方式模块 | 套 `landing-contact.html`（站点页脚） |
 | 如何打赏作者 | 读 `donate.json`，只列 `enabled: true` |
-| 生成完整作者介绍 | 套 `templates/author-card.md` |
+| 生成完整作者介绍 | 套 `templates/author-card.md`（资料档案，含项目） |
 | 更新我的支付宝二维码 | 改 `donate.json` + 替换 `resources/` 图片 |
 | 作者有哪些项目 | 读 `projects.json` |
+
+---
+
+## 交互作者卡组件
+
+`components/interactive-card/` 是从导航栏「关于我」卡牌组件化后的可复用模块（悬停展开、邮箱分段下划线、图标复制、社交三态循环、微信码浮层）。
+
+**插入其他项目请优先用 SDK**（页脚 / 资料卡 / 交互卡 / 法律弹窗统一挂载，支持 lang/theme/brand 注入）：
+
+```js
+AuthorInfo.ready({
+  dataBase: '/skills/author-info/data/',
+  skillBase: '/skills/author-info/',
+  assetBase: '/skills/author-info/components/interactive-card/assets/',
+}).then((api) => {
+  api.mountFooter('#site-foot');
+  api.mountInteractiveCard('#about-btn');
+});
+```
+
+接口说明见 `skills/author-info/templates/integration-sdk.md`。交互卡底层 API：
+
+```js
+AuthorInfoCard.mount('#about-me-btn', config, {
+  mode: 'popover',
+  base: 'skills/author-info/',
+  assetBase: 'skills/author-info/components/interactive-card/assets/',
+  lang: 'zh'
+});
+```
 
 ---
 
@@ -130,7 +175,7 @@ npx serve .
 python -m http.server 8080
 ```
 
-预览页数据来自 `skills/author-info/data/`，便于在改 JSON 后快速看效果。
+预览页数据来自 `skills/author-info/data/`，便于在改 JSON 后快速看效果。右上角可切换**语言（中/英）**与**主题（深/浅）**，所有组件即时重渲染。
 
 ---
 

@@ -2,19 +2,68 @@
 
 任意项目插入作者页脚 / 资料卡 / 交互卡 / 法律弹窗时，走这层 API，不要抄模板 HTML。
 
-## 1. 依赖文件
+## 组件化结构
+
+```text
+components/
+├── author-info-sdk.js          # 门面：ready / compose / setLang / setTheme
+├── parts/                      # 各板块独立组件（可单独引用）
+│   ├── author-card.js          # AuthorInfoParts.authorCard
+│   ├── landing-footer.js       # AuthorInfoParts.landingFooter
+│   ├── text-card.js            # AuthorInfoParts.textCard
+│   ├── readme-author.js        # AuthorInfoParts.readmeAuthor
+│   ├── legal-modals.js         # AuthorInfoParts.legalModals
+│   ├── data-status.js          # AuthorInfoParts.dataStatus（预览用）
+│   └── interactive-preview.js  # AuthorInfoParts.interactivePreview
+└── interactive-card/           # 导航栏交互卡底层组件
+```
+
+宿主 `index.html` **只放槽位**，由 SDK 拼装：
+
+```html
+<div data-ai-slot="card"></div>
+<div data-ai-slot="footer"></div>
+<script src="parts/legal-modals.js"></script>
+<script src="parts/author-card.js"></script>
+<script src="parts/landing-footer.js"></script>
+<script src="author-info-sdk.js"></script>
+<script>
+  AuthorInfo.ready({ dataBase: '/data/', skillBase: '/skills/author-info/' })
+    .then((api) => api.compose({
+      card: "[data-ai-slot='card']",
+      footer: "[data-ai-slot='footer']",
+    }));
+</script>
+```
+
+## 组件化结构
+
+```text
+components/
+├── author-info-sdk.js          # 门面：ready / compose / setLang / setTheme
+├── parts/                      # 各板块独立组件（可单独引用）
+│   ├── author-card.js          # AuthorInfoParts.authorCard
+│   ├── landing-footer.js       # AuthorInfoParts.landingFooter
+│   ├── text-card.js            # AuthorInfoParts.textCard
+│   ├── readme-author.js        # AuthorInfoParts.readmeAuthor
+│   ├── legal-modals.js         # AuthorInfoParts.legalModals
+│   ├── data-status.js          # AuthorInfoParts.dataStatus（预览用）
+│   └── interactive-preview.js  # AuthorInfoParts.interactivePreview
+└── interactive-card/           # 导航栏交互卡底层组件
+```
+
+**新板块规范**：见 `component-rules.md` —— 一板块一文件、只导出 `AuthorInfoParts.*`、index 仅槽位、禁止内联渲染。
+
+宿主 `index.html` **只放槽位**，由 SDK 拼装：
 
 ```text
 skills/author-info/
 ├── data/*.json                 # 数据源（可换成自己的接口，见 ready({ data })）
 ├── components/
-│   ├── author-info-sdk.js      # 本 SDK（必选）
-│   ├── interactive-card/       # 交互卡（可选）
-│   │   ├── interactive-card.js
-│   │   ├── interactive-card.css
-│   │   └── assets/
-│   └── ...
-└── templates/                  # 参考用静态模板，运行时以 SDK 为准
+│   ├── author-info-sdk.js
+│   ├── parts/*.js
+│   └── interactive-card/
+└── templates/                  # 静态参考；运行时以 parts + SDK 为准
 ```
 
 ## 2. 最小接入（页脚）
@@ -86,6 +135,8 @@ api.setLang('en')
 api.setTheme('light')
 api.setBrand({ name: 'BlendProof', tagline: '3D 审稿链接' })
 api.setTexts({ legal: 'Legal' })
+api.compose({ card: '#a', footer: '#b', text: '#c', readme: '#d', status: '#e', interactive: '#f' })
+api.mount(el, 'authorCard')     // 任意已注册 part
 api.on('ready' | 'lang' | 'theme' | 'render' | 'error', (payload) => {})
 api.config()   // 当前配置快照
 api.destroy()  // 清空已挂载节点

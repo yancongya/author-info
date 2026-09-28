@@ -1,3 +1,0 @@
-[submodule "test/skills"]
-	path = test/skills
-	url = https://github.com/yancongya/author-info-skill.git

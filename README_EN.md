@@ -39,12 +39,18 @@ skills/author-info/
 │   ├── projects.json        # featured projects
 │   ├── schema.json          # field docs / validation notes
 │   └── resources/           # avatar & payment QR images
-└── templates/
-    ├── text-card.md
-    ├── readme-author.md
-    ├── donate-block.md
-    ├── landing-contact.html
-    └── author-card.md
+├── templates/
+│   ├── text-card.md
+│   ├── readme-author.md
+│   ├── donate-block.md
+│   ├── landing-contact.html # site footer (brand / explore / legal & contact)
+│   ├── author-card.md       # full author dossier (with projects)
+│   ├── interactive-card-embed.md
+│   └── legal-modals.html    # privacy / terms dialogs
+└── components/
+    └── interactive-card/    # navbar About-Me interactive card (reusable UI)
+        ├── interactive-card.html / .css / .js
+        └── assets/
 ```
 
 ---
@@ -66,6 +72,8 @@ Edit `skills/author-info/data/`:
 | `links.json` | GitHub, Bilibili, Xiaohongshu, etc. |
 | `donate.json` | Alipay, WeChat, Afdian, etc. |
 | `projects.json` | featured projects |
+| `card.json` | interactive card copy / cycle accounts / email segments |
+| `legal.json` | privacy policy / terms of service copy |
 | `resources/` | avatar and QR images |
 
 Rules:
@@ -112,11 +120,28 @@ Examples:
 | Get author basics | read `profile.json`, emit text card |
 | Author GitHub? | read `links.json`, return that link |
 | README author + donate | fill `templates/readme-author.md` |
-| Landing contact module | fill `templates/landing-contact.html` |
+| Landing contact module | fill `templates/landing-contact.html` (site footer) |
 | How to donate | read `donate.json`, list `enabled: true` only |
-| Full author intro | fill `templates/author-card.md` |
+| Full author intro | fill `templates/author-card.md` (dossier with projects) |
 | Update Alipay QR | edit `donate.json` + replace image |
 | Author projects? | read `projects.json` |
+
+---
+
+## Interactive author card
+
+`components/interactive-card/` is the reusable navbar "About Me" card (hover expand, email-segment underlines, icon copy actions, social cycle, WeChat QR overlay).
+
+```js
+AuthorInfoCard.mount('#about-me-btn', config, {
+  mode: 'popover',
+  base: 'skills/author-info/',
+  assetBase: 'skills/author-info/components/interactive-card/assets/',
+  lang: 'zh'
+});
+```
+
+See `data/card.json` and `templates/interactive-card-embed.md`. Root `index.html` demos both popover and inline modes.
 
 ---
 
@@ -130,7 +155,7 @@ npx serve .
 python -m http.server 8080
 ```
 
-The demo loads `skills/author-info/data/` so you can sanity-check JSON edits.
+The demo loads `skills/author-info/data/` so you can sanity-check JSON edits. Top-right controls switch **language (zh/en)** and **theme (dark/light)**; all components re-render live.
 
 ---
 

@@ -22,7 +22,9 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 | `templates/` | 可直接填充的输出模板 |
 | `components/interactive-card/` | 可复用前端组件：导航栏 About Me 交互卡 |
 | `components/author-info-sdk.js` | **统一对接 SDK**（插入其他项目用这个） |
+| `components/parts/*` | **原子组件**（每板块一文件，见 `templates/component-rules.md`） |
 | `templates/integration-sdk.md` | 对接接口说明（参数 / 槽位 / 后端注入） |
+| `templates/component-rules.md` | **强制**：新板块必须原子化/组件化的规范 |
 
 ## 硬性规则
 
@@ -32,6 +34,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 4. **占位符/空值**：若 URL 含 `your-`、`example.com` 等占位模式，或字段为 `null`/空，**不得编造**；跳过该项并在结果里注明「缺失」。
 5. **文件缺失**：若所需 JSON 不存在，明确告知用户缺哪个文件，引导其创建，不要静默跳过。
 6. **双语**：`bio`/`location`/`description` 可能是字符串或 `{zh,en}` 对象；按用户语言取值，对象缺该语言时回退 `zh`，再回退另一语言。
+7. **UI/板块必须原子化组件化（强制）**：任何新界面板块、任何升级都新建 `components/parts/<name>.js` 导出 `AuthorInfoParts.<name>`，由 `AuthorInfo.compose()` / `mountXxx` 挂载；**禁止**在 `index.html` 或 `app.js` 内联板块渲染。细则见 `templates/component-rules.md`。
 
 ## 读取策略（按需加载）
 

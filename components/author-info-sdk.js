@@ -9,9 +9,9 @@
  *   <script src=".../author-info-sdk.js"></script>
  *   <script>
  *     AuthorInfo.ready({
- *       dataBase: '/skills/author-info/data/',      // profile/links/donate/projects/card/legal.json
- *       assetBase: '/skills/author-info/components/interactive-card/assets/',
- *       skillBase: '/skills/author-info/',
+ *       dataBase: './data/',                        // profile/links/donate/projects/card/legal.json
+ *       assetBase: './components/interactive-card/assets/',
+ *       skillBase: './',
  *       lang: 'zh',
  *       theme: 'dark',
  *     }).then((api) => {
@@ -359,9 +359,9 @@
   function ready(options) {
     var cfg = Object.assign(
       {
-        dataBase: "skills/author-info/data/",
-        assetBase: "skills/author-info/components/interactive-card/assets/",
-        skillBase: "skills/author-info/",
+        dataBase: "./data/",
+        assetBase: "./components/interactive-card/assets/",
+        skillBase: "./",
         lang: "zh",
         theme: "dark",
       },

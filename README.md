@@ -27,37 +27,21 @@
 ## 目录结构
 
 ```text
-skills/author-info/
+.                            # 仓库根目录 = skill 根目录（SKILL.md 就在这一层）
 ├── SKILL.md                 # Skill 定义（触发 + 工作流）
-├── locales/                 # MiMo Desktop Plugins 展示文案
-│   ├── zh-CN.json
-│   └── en-US.json
-├── data/
+├── data/                    # 唯一权威数据
 │   ├── profile.json         # 姓名、简介、邮箱、所在地、头像
 │   ├── links.json           # 社交与主页链接（外链唯一权威源）
 │   ├── donate.json          # 打赏方式（enabled + priority）
 │   ├── projects.json        # 代表作列表
-│   ├── schema.json          # 字段说明与校验约定
+│   ├── card.json / legal.json / schema.json
 │   └── resources/           # avatar、收款码图片
-├── templates/
-│   ├── text-card.md         # 纯文本名片
-│   ├── readme-author.md     # README 作者区 + 打赏
-│   ├── donate-block.md      # 仅打赏区块
-│   ├── landing-contact.html # 站点页脚（品牌/探索/法律与联系）
-│   ├── author-card.md       # 作者资料档案（全量，含项目）
-│   ├── interactive-card-embed.md
-│   └── legal-modals.html    # 隐私政策 / 服务条款弹窗
-└── components/
-    ├── interactive-card/    # 导航栏「关于我」交互卡
-    ├── parts/               # 原子组件（每板块一文件，新板块必须加在这里）
-    │   ├── author-card.js
-    │   ├── landing-footer.js
-    │   ├── text-card.js
-    │   ├── readme-author.js
-    │   ├── legal-modals.js
-    │   ├── data-status.js
-    │   └── interactive-preview.js
-    └── author-info-sdk.js   # 统一对接 SDK
+├── templates/               # 输出模板（text-card / readme-author / landing-contact / ...）
+├── components/              # author-info-sdk.js / parts/ / interactive-card/
+├── locales/                 # MiMo Desktop Plugins 展示文案（zh-CN / en-US）
+├── demo/                    # 可选静态预览页，不参与 Skill 加载，可删
+│   └── index.html / app.js / styles.css
+└── README.md / README_EN.md / LICENSE / package.json
 ```
 
 ---
@@ -66,12 +50,13 @@ skills/author-info/
 
 ### 1. 获取本 Skill
 
-- **克隆 / Fork** 本仓库，或只复制 `skills/author-info/` 目录
+- **克隆 / Fork 本仓库即可**：仓库根目录就是 skill 根目录，直接包含 `SKILL.md`
+- 也可用 SkillDo `link-local` 把本仓库链接为实时源，改动即时同步到所有已分发的 Agent
 - 可选：用 [skills-npm](https://github.com/antfu/skills-npm) 之类工具做目录链接（以该工具实际支持为准）
 
 ### 2. 修改作者信息
 
-编辑 `skills/author-info/data/`：
+编辑仓库根目录下的 `data/`：
 
 | 文件 | 改什么 |
 |------|--------|
@@ -94,7 +79,7 @@ skills/author-info/
 
 ### 3. 安装到 Agent / IDE
 
-将 **`author-info` 目录**（不是整个仓库）放到 skills 扫描路径下，目录名保持 `author-info`：
+**整个仓库目录就是 skill 根目录**（`SKILL.md` 位于仓库根）。把仓库目录命名为 `author-info` 后整体放到 skills 扫描路径下即可：
 
 | 环境 | 位置（示例） |
 |------|----------------|
@@ -105,6 +90,8 @@ skills/author-info/
 | MiMo Desktop（用户） | `~/.config/mimocode/skills/author-info/` |
 | MiMo Desktop（项目） | `<project>/.mimocode/skills/author-info/` |
 | Windsurf / 其他 | 该工具的 skills 目录下的 `author-info/` |
+
+> 仓库根即 skill 根：`data/`、`templates/`、`components/`、`locales/` 与 `SKILL.md` 同级；`demo/` 只是预览页，可删。
 
 Windows 上用户目录一般在 `C:\Users\<你>\`。部分工具也可能读取 `%APPDATA%` 下的配置目录，以该工具文档为准。
 
@@ -143,22 +130,22 @@ Windows 上用户目录一般在 `C:\Users\<你>\`。部分工具也可能读取
 
 ```js
 AuthorInfo.ready({
-  dataBase: '/skills/author-info/data/',
-  skillBase: '/skills/author-info/',
-  assetBase: '/skills/author-info/components/interactive-card/assets/',
+  dataBase: '/author-info/data/',
+  skillBase: '/author-info/',
+  assetBase: '/author-info/components/interactive-card/assets/',
 }).then((api) => {
   api.mountFooter('#site-foot');
   api.mountInteractiveCard('#about-btn');
 });
 ```
 
-接口说明见 `skills/author-info/templates/integration-sdk.md`。交互卡底层 API：
+接口说明见 `templates/integration-sdk.md`（示例中的 `/author-info/` 指部署到站点后的目录，可自行改名）。交互卡底层 API：
 
 ```js
 AuthorInfoCard.mount('#about-me-btn', config, {
   mode: 'popover',
-  base: 'skills/author-info/',
-  assetBase: 'skills/author-info/components/interactive-card/assets/',
+  base: '/author-info/',
+  assetBase: '/author-info/components/interactive-card/assets/',
   lang: 'zh'
 });
 ```
@@ -167,21 +154,21 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 
 ## 预览
 
-仓库根目录提供静态预览页 `index.html`（作者卡片 / 联系模块示意），可用任意静态服务器打开，例如：
+静态预览页在 `demo/index.html`（作者卡片 / 联系模块示意），在仓库根目录起任意静态服务器，例如：
 
 ```bash
 npx serve .
 # 或
-python -m http.server 8080
+python -m http.server 8080   # 打开 http://localhost:8080/demo/
 ```
 
-预览页数据来自 `skills/author-info/data/`，便于在改 JSON 后快速看效果。右上角可切换**语言（中/英）**与**主题（深/浅）**，所有组件即时重渲染。
+预览页数据来自仓库根 `data/`，便于在改 JSON 后快速看效果。右上角可切换**语言（中/英）**与**主题（深/浅）**，所有组件即时重渲染。
 
 ---
 
 ## 当前作者（示例数据）
 
-以 `skills/author-info/data/` 中 JSON 为准。当前配置：
+以 `data/` 中 JSON 为准。当前配置：
 
 - **昵称**: 烟囱鸭
 - **简介**: 一个做动画的

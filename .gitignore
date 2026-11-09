@@ -1,2 +1,2 @@
-# Agent skills from npm packages (managed by skills-npm)
+# Legacy (pre-flatten) layout only: npm-managed skills under skills/npm-*
 **/skills/npm-*

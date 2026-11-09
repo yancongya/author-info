@@ -5,7 +5,7 @@
 ## 原则
 
 1. **一板块 = 一文件 = 一导出**  
-   放在 `skills/author-info/components/parts/<name>.js`，挂到 `AuthorInfoParts.<name>`。
+   放在 `components/parts/<name>.js`，挂到 `AuthorInfoParts.<name>`。
 2. **`index.html` / 宿主页只写槽位与整合**  
    禁止在 HTML/app.js 里内联板块 DOM 与业务渲染逻辑。
 3. **组件自包含**  
@@ -35,7 +35,7 @@
 
 - 在 `index.html` 写死作者信息 / 板块 HTML
 - 在 `app.js` 写 `renderXxx` 拼大段 DOM
-- part 内写死绝对路径或 `skills/author-info/...`
+- part 内写死绝对路径，或依赖仓库外层目录（旧布局 `skills/author-info/...`）
 - 新板块只改预览页、不导出 `AuthorInfoParts.*`
 
 ## 预览壳约定（index.html）

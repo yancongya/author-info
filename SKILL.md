@@ -29,7 +29,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 ## 硬性规则
 
 1. **永远以 `data/` 下最新 JSON 为准**，禁止使用记忆、对话历史或示例里的旧数据。
-2. **路径解析**：JSON 中的图片路径（如 `data/resources/avatar.webp`）相对于 **skill 根目录**（即本 `SKILL.md` 所在目录）解析。Skill 可能安装在项目 `.cursor/skills/author-info/`、`.claude/skills/author-info/`、`.mimocode/skills/author-info/`，或用户全局目录 `~/.claude/skills/author-info/`、`~/.cursor/skills/author-info/`、`~/.config/mimocode/skills/author-info/` 等位置。读取时先定位 SKILL.md 所在目录，再拼相对路径，**禁止写死绝对路径或仓库布局路径**（如 `skills/author-info/data/...`）。
+2. **路径解析**：JSON 中的图片路径（如 `data/resources/avatar.webp`）相对于 **skill 根目录**（即本 `SKILL.md` 所在目录）解析。Skill 可能安装在项目 `.cursor/skills/author-info/`、`.claude/skills/author-info/`、`.mimocode/skills/author-info/`，或用户全局目录 `~/.claude/skills/author-info/`、`~/.cursor/skills/author-info/`、`~/.config/mimocode/skills/author-info/` 等位置。读取时先定位 SKILL.md 所在目录，再拼相对路径，**禁止写死绝对路径或依赖仓库外层目录**（如 `<repo>/skills/<name>/data/...`）。
 3. **只输出 `enabled: true` 的打赏方式**，并按 `priority` 升序。
 4. **占位符/空值**：若 URL 含 `your-`、`example.com` 等占位模式，或字段为 `null`/空，**不得编造**；跳过该项并在结果里注明「缺失」。
 5. **文件缺失**：若所需 JSON 不存在，明确告知用户缺哪个文件，引导其创建，不要静默跳过。
@@ -112,8 +112,8 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 ```js
 AuthorInfoCard.mount('#about-me-btn', config, {
   mode: 'popover',          // 或 'inline'
-  base: 'skills/author-info/',  // avatar / wechat_qrcode 相对路径基准
-  assetBase: 'skills/author-info/components/interactive-card/assets/',
+  base: './',                 // avatar / wechat_qrcode 相对路径基准
+  assetBase: './components/interactive-card/assets/',
   lang: 'zh',               // 或 'en'
   dark: false               // true 启用暗色卡
 });

@@ -1,6 +1,6 @@
 /**
  * 预览壳 — 只负责拼装组件 + 语言/主题控件。
- * 各板块渲染逻辑在 skills/author-info/components/parts/*.js
+ * 各板块渲染逻辑在 ../components/parts/*.js
  */
 (function () {
   "use strict";
@@ -111,9 +111,9 @@
   document.body.classList.add("theme-dark");
 
   window.AuthorInfo.ready({
-    dataBase: "skills/author-info/data/",
-    skillBase: "skills/author-info/",
-    assetBase: "skills/author-info/components/interactive-card/assets/",
+    dataBase: "../data/",
+    skillBase: "../",
+    assetBase: "../components/interactive-card/assets/",
     lang: "zh",
     theme: "dark",
   })

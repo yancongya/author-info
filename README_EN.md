@@ -27,30 +27,16 @@ This skill keeps author facts in `data/*.json`. The agent renders from templates
 ## Layout
 
 ```text
-skills/author-info/
+.                            # repo root = skill root (SKILL.md lives here)
 ├── SKILL.md                 # triggers + workflow
-├── locales/                 # MiMo Desktop Plugins copy
-│   ├── zh-CN.json
-│   └── en-US.json
-├── data/
-│   ├── profile.json         # name, bio, email, location, avatar
-│   ├── links.json           # social / product links (canonical URLs)
-│   ├── donate.json          # donate methods (enabled + priority)
-│   ├── projects.json        # featured projects
-│   ├── schema.json          # field docs / validation notes
+├── data/                    # canonical JSON (profile / links / donate / projects / card / legal / schema)
 │   └── resources/           # avatar & payment QR images
-├── templates/
-│   ├── text-card.md
-│   ├── readme-author.md
-│   ├── donate-block.md
-│   ├── landing-contact.html # site footer (brand / explore / legal & contact)
-│   ├── author-card.md       # full author dossier (with projects)
-│   ├── interactive-card-embed.md
-│   └── legal-modals.html    # privacy / terms dialogs
-└── components/
-    └── interactive-card/    # navbar About-Me interactive card (reusable UI)
-        ├── interactive-card.html / .css / .js
-        └── assets/
+├── templates/               # output templates (text-card / readme-author / landing-contact / ...)
+├── components/              # author-info-sdk.js / parts/ / interactive-card/
+├── locales/                 # zh-CN.json / en-US.json
+├── demo/                    # optional static preview, not part of the skill payload
+│   └── index.html / app.js / styles.css
+└── README.md / README_EN.md / LICENSE / package.json
 ```
 
 ---
@@ -59,12 +45,13 @@ skills/author-info/
 
 ### 1. Get the skill
 
-- Clone / fork this repo, or copy only `skills/author-info/`
+- Clone / fork this repo: **the repo root is the skill root** (it contains `SKILL.md`)
+- Or link it with SkillDo `link-local` so edits propagate to every distributed Agent in real time
 - Optional: link it with a skills installer such as [skills-npm](https://github.com/antfu/skills-npm) if that tool supports it
 
 ### 2. Edit your info
 
-Edit `skills/author-info/data/`:
+Edit the root `data/`:
 
 | File | What to change |
 |------|----------------|
@@ -87,7 +74,7 @@ See `data/schema.json` for field details.
 
 ### 3. Install
 
-Copy the **`author-info` folder** (not the whole repo) into a skills path; keep the directory name `author-info`:
+The **whole repo directory is the skill root** (`SKILL.md` sits at the top level). Name that directory `author-info` and place it in a skills path:
 
 | Host | Location (example) |
 |------|--------------------|
@@ -98,6 +85,8 @@ Copy the **`author-info` folder** (not the whole repo) into a skills path; keep 
 | MiMo Desktop (user) | `~/.config/mimocode/skills/author-info/` |
 | MiMo Desktop (project) | `<project>/.mimocode/skills/author-info/` |
 | Windsurf / others | that host's skills directory + `author-info/` |
+
+> The repo root is the skill root: `data/`, `templates/`, `components/`, `locales/` sit next to `SKILL.md`; `demo/` is only a preview and can be deleted.
 
 On Windows the user home is usually `C:\Users\<you>\`. Some hosts also scan `%APPDATA%` config folders — follow that host's docs.
 
@@ -135,33 +124,33 @@ Examples:
 ```js
 AuthorInfoCard.mount('#about-me-btn', config, {
   mode: 'popover',
-  base: 'skills/author-info/',
-  assetBase: 'skills/author-info/components/interactive-card/assets/',
+  base: '/author-info/',
+  assetBase: '/author-info/components/interactive-card/assets/',
   lang: 'zh'
 });
 ```
 
-See `data/card.json` and `templates/interactive-card-embed.md`. Root `index.html` demos both popover and inline modes.
+See `data/card.json` and `templates/interactive-card-embed.md`. `demo/index.html` demos both popover and inline modes.
 
 ---
 
 ## Preview
 
-A static demo lives at repo-root `index.html` (author card / contact module). Serve the folder with any static server:
+A static demo lives at `demo/index.html` (author card / contact module). Serve the repo root with any static server:
 
 ```bash
 npx serve .
 # or
-python -m http.server 8080
+python -m http.server 8080   # open http://localhost:8080/demo/
 ```
 
-The demo loads `skills/author-info/data/` so you can sanity-check JSON edits. Top-right controls switch **language (zh/en)** and **theme (dark/light)**; all components re-render live.
+The demo loads the root `data/` so you can sanity-check JSON edits. Top-right controls switch **language (zh/en)** and **theme (dark/light)**; all components re-render live.
 
 ---
 
 ## Current author (sample data)
 
-Canonical values live in `skills/author-info/data/`. Configured now:
+Canonical values live in `data/`. Configured now:
 
 - **Name**: 烟囱鸭
 - **Bio**: An animator

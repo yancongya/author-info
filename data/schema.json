@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/yancongya/author-info-skill/schema.json",
+  "$id": "https://github.com/yancongya/author-info/schema.json",
   "title": "author-info data schemas",
   "description": "author-info skill 数据文件字段约定。所有路径相对于 skill 根目录（含 SKILL.md 的目录）解析。key 使用 snake_case 英文；display_name 用于展示。禁止在多个文件中双写同一 URL。",
   "definitions": {

@@ -28,7 +28,7 @@ components/
 <script src="parts/landing-footer.js"></script>
 <script src="author-info-sdk.js"></script>
 <script>
-  AuthorInfo.ready({ dataBase: '/data/', skillBase: '/skills/author-info/' })
+  AuthorInfo.ready({ dataBase: '/data/', skillBase: '/author-info/' })
     .then((api) => api.compose({
       card: "[data-ai-slot='card']",
       footer: "[data-ai-slot='footer']",
@@ -57,7 +57,7 @@ components/
 宿主 `index.html` **只放槽位**，由 SDK 拼装：
 
 ```text
-skills/author-info/
+author-info/  （skill 根目录，SKILL.md 所在处）
 ├── data/*.json                 # 数据源（可换成自己的接口，见 ready({ data })）
 ├── components/
 │   ├── author-info-sdk.js
@@ -73,8 +73,8 @@ skills/author-info/
 <script src="/path/to/author-info-sdk.js"></script>
 <script>
   AuthorInfo.ready({
-    dataBase: '/skills/author-info/data/',
-    skillBase: '/skills/author-info/',
+    dataBase: '/author-info/data/',
+    skillBase: '/author-info/',
     lang: 'zh',          // 'zh' | 'en'
     theme: 'dark',       // 'dark' | 'light'
   }).then((api) => {
@@ -95,9 +95,9 @@ skills/author-info/
 <script src="/path/to/author-info-sdk.js"></script>
 <script>
   AuthorInfo.ready({
-    dataBase: '/skills/author-info/data/',
-    assetBase: '/skills/author-info/components/interactive-card/assets/',
-    skillBase: '/skills/author-info/',
+    dataBase: '/author-info/data/',
+    assetBase: '/author-info/components/interactive-card/assets/',
+    skillBase: '/author-info/',
   }).then((api) => {
     api.mountAuthorCard('#author-card');
     api.mountFooter('#site-foot');
@@ -113,7 +113,7 @@ skills/author-info/
 <div data-author-info="footer" data-lang="zh" data-theme="dark"></div>
 <div data-author-info="card"></div>
 <script src="author-info-sdk.js"></script>
-<script>AuthorInfo.auto({ dataBase: '/skills/author-info/data/', skillBase: '/skills/author-info/' });</script>
+<script>AuthorInfo.auto({ dataBase: '/author-info/data/', skillBase: '/author-info/' });</script>
 ```
 
 ## 5. 对接参数（插入其他项目时只改这些）

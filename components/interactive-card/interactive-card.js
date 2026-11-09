@@ -4,7 +4,7 @@
  *   AuthorInfoCard.mount('#about-me-btn', config, { mode: 'popover' });
  *   AuthorInfoCard.mount('#card-host', config, { mode: 'inline' });
  *
- * config shape is documented in skills/author-info/data/card.json
+ * config shape is documented in data/card.json
  * Paths in config are resolved against options.base (default: '').
  * Icon assets live in components/interactive-card/assets/ (options.assetBase).
  */

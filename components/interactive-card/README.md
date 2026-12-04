@@ -1,7 +1,7 @@
 # 导航栏交互作者卡集成说明
 
 > 用法：当用户要在网页导航栏 / 关于入口嵌入可交互作者卡牌时，按本文接入 `components/interactive-card/`。
-> **不要从零重写这张卡**。文案与复制内容读 `data/card.json`。
+> **不要从零重写这张卡**。它是第一个准入组件，规则见 `specs/components.md`。文案与复制内容读 `data/card.json`；交互与无障碍验收见 `specs/interactive-card.md`。
 
 ## 需要拷贝的文件
 

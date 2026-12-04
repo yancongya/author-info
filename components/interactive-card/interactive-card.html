@@ -1,5 +1,52 @@
-<!-- AI生成 -->
-<p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p><!--
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>interactive-card · 示例</title>
+  <link rel="stylesheet" href="./interactive-card.css" />
+  <style>
+    /* 仅示例页布局，不属于组件本身 */
+    body {
+      margin: 0;
+      padding: 32px;
+      background: #f6f4f0;
+      color: #1c1b19;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+    }
+    .demo {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+      max-width: 420px;
+    }
+    .demo__section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+      width: 100%;
+    }
+    /* 给弹层留出展开空间，避免和下一段重叠 */
+    .demo__section--popover {
+      min-height: 250px;
+    }
+    .demo__label {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5c574f;
+    }
+    @media (max-width: 640px) {
+      body { padding: 20px; }
+      .demo { gap: 20px; }
+      .demo__section--popover { min-height: 230px; }
+    }
+  </style>
+</head>
+<body>
+<!--
   author-info · interactive-card  (navbar About-Me card)
 
   集成步骤（任选一种模式）：
@@ -13,35 +60,63 @@
   config 来源：data/card.json
   头像/二维码路径相对 base 解析；图标相对 assetBase 解析。
   完整样式与行为见同目录 interactive-card.css / interactive-card.js。
+  交互与无障碍验收见 specs/interactive-card.md。
 -->
 
-<!-- ① 导航栏触发器（弹层模式） -->
-<img
-  id="about-me-btn"
-  class="aic-trigger"
-  src="./assets/book.png"
-  alt="关于我"
-  title="关于我"
-/>
+<div class="demo">
+  <!-- ① 弹层模式 -->
+  <div class="demo__section demo__section--popover">
+    <span class="demo__label">Popover</span>
+    <img
+      id="about-me-btn"
+      class="aic-trigger"
+      src="./assets/book.png"
+      alt="关于我"
+      title="关于我"
+    />
+  </div>
 
-<!-- ② 内联容器（内联模式时使用） -->
-<div id="card-host"></div>
+  <!-- ② 内联模式 -->
+  <div class="demo__section">
+    <span class="demo__label">Inline</span>
+    <div id="card-host"></div>
+  </div>
 
-<!-- ③ 资源引用（按你的项目调整路径） -->
-<link rel="stylesheet" href="./interactive-card.css" />
+  <!-- ③ 深色内联（同一份 config，dark: true） -->
+  <div class="demo__section demo__section--dark">
+    <span class="demo__label">Inline · dark</span>
+    <div id="card-host-dark"></div>
+  </div>
+</div>
+
 <script src="./interactive-card.js"></script>
 <script>
   // 示例：从 data/card.json 加载后挂载（也可直接内嵌 config 对象）
-  fetch("../data/card.json")
+  fetch("../../data/card.json")
     .then(function (r) {
       return r.json();
     })
     .then(function (config) {
       AuthorInfoCard.mount("#about-me-btn", config, {
         mode: "popover",
-        base: "../", // avatar / wechat_qrcode 相对 skill 根
+        base: "../../", // avatar / wechat_qrcode 相对 skill 根
         assetBase: "./assets/",
         lang: "zh",
       });
+      AuthorInfoCard.mount("#card-host", config, {
+        mode: "inline",
+        base: "../../",
+        assetBase: "./assets/",
+        lang: "zh",
+      });
+      AuthorInfoCard.mount("#card-host-dark", config, {
+        mode: "inline",
+        base: "../../",
+        assetBase: "./assets/",
+        lang: "zh",
+        dark: true,
+      });
     });
 </script>
+</body>
+</html>

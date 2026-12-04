@@ -1,25 +1,39 @@
 # Author Info Skill
 
-用于存储和检索作者信息的 Agent Skill：昵称、简介、联系方式、社交链接、代表作、打赏方式。
+用于存储和检索作者信息的 Agent Skill：昵称、简介、联系方式、社交链接、代表作、打赏方式，以及隐私政策 / 服务条款。
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ---
 
-## 痛点
+## 设计原则
 
-- 写 README 需要反复复制作者联系方式
-- 落地页 / 关于页要展示作者与打赏信息
-- 多处粘贴容易过期、不一致
+**数据是唯一源，specs 是输出约束，视觉跟随宿主项目。**
 
-本 Skill 将作者信息集中在 `data/*.json`，Agent 按模板输出，**永远以数据文件为准**。
+- `data/*.json`：作者事实，只在这里维护；
+- `specs/*.md`：每种输出必须包含什么、语义与验收标准；
+- `components/`：**准入制可复用交互组件**——只收交互 / 状态复杂、值得复用的 UI，目前是导航栏作者信息交互弹窗。
+
+除此之外，仓库**不提供固定的页脚、作者档案卡、法律弹窗或 Markdown 模板**。这些输出按 `specs/` 现场生成，避免一套模板约束所有站点设计。新增交互组件前先看 `specs/components.md`。
+
+### 为什么没有固定模板
+
+固定页脚 / 卡片模板会把配色、字体、间距、DOM 结构一起锁死，插进不同项目还要先和宿主样式打架。这个 skill 固定的是**信息与规范**，不是**版式**：
+
+- 页脚必须有哪些信息、如何标注、如何验收 → `specs/footer.md`
+- 作者档案必须包含什么 → `specs/author-card.md`
+- README / 纯文本 / 打赏的字段顺序 → 对应 spec
+- 交互卡因为交互复杂、设计特殊，保留为可复用组件（准入规则见 `specs/components.md`）
 
 ---
 
 ## 功能
 
 - 查询作者基本信息、社交链接、项目作品
-- 生成 README 作者区、落地页联系模块、纯文本名片、打赏区块、完整作者卡片
+- 按 spec 生成 README 作者区、落地页页脚、纯文本名片、打赏区块、完整作者档案
+- 按 spec 生成隐私政策 / 服务条款弹窗
+- 复用准入的交互组件（当前：导航栏作者卡）
+- 按 `specs/components.md` 接纳新的可复用交互组件
 - 引导更新数据文件（改邮箱 / 链接 / 收款码等）
 
 ---
@@ -36,11 +50,19 @@
 │   ├── projects.json        # 代表作列表
 │   ├── card.json / legal.json / schema.json
 │   └── resources/           # avatar、收款码图片
-├── templates/               # 输出模板（text-card / readme-author / landing-contact / ...）
-├── components/              # author-info-sdk.js / parts/ / interactive-card/
+├── specs/                   # 输出契约：必含信息 / 语义 / 无障碍 / 验收
+│   ├── components.md        # 组件准入：什么样的交互组件可以复用
+│   ├── footer.md
+│   ├── author-card.md
+│   ├── interactive-card.md
+│   ├── legal-modals.md
+│   ├── readme-author.md
+│   ├── text-card.md
+│   └── donate-block.md
+├── components/
+│   ├── README.md            # 组件登记表与新增步骤
+│   └── interactive-card/    # 当前准入组件（导航栏 About Me 弹窗）
 ├── locales/                 # MiMo Desktop Plugins 展示文案（zh-CN / en-US）
-├── demo/                    # 可选静态预览页，不参与 Skill 加载，可删
-│   └── index.html / app.js / styles.css
 └── README.md / README_EN.md / LICENSE / package.json
 ```
 
@@ -91,8 +113,6 @@
 | MiMo Desktop（项目） | `<project>/.mimocode/skills/author-info/` |
 | Windsurf / 其他 | 该工具的 skills 目录下的 `author-info/` |
 
-> 仓库根即 skill 根：`data/`、`templates/`、`components/`、`locales/` 与 `SKILL.md` 同级；`demo/` 只是预览页，可删。
-
 Windows 上用户目录一般在 `C:\Users\<你>\`。部分工具也可能读取 `%APPDATA%` 下的配置目录，以该工具文档为准。
 
 安装后路径规则：JSON 里的图片路径（如 `data/resources/avatar.webp`）**相对 skill 根目录**解析，不依赖仓库外层目录名。
@@ -105,41 +125,61 @@ Windows 上用户目录一般在 `C:\Users\<你>\`。部分工具也可能读取
 - 「作者的 GitHub 是什么」
 - 「在 README 里加作者区和打赏」
 - 「生成落地页联系方式模块」
+- 「设计一个页脚，跟我的站点风格一致」
 - 「生成完整作者介绍」
 - 「如何打赏作者」
 - 「更新我的支付宝二维码」
 
 | 用户指令 | Agent 行为 |
 |----------|------------|
-| 获取作者基本信息 | 读 `profile.json`，输出名片 |
+| 获取作者基本信息 | 读 `profile.json`，按 `specs/text-card.md` 输出 |
 | 作者的 GitHub 是什么 | 读 `links.json`，给出对应链接 |
-| 在 README 里加作者区和打赏 | 套 `templates/readme-author.md` |
-| 生成落地页联系方式模块 | 套 `landing-contact.html`（站点页脚） |
+| 在 README 里加作者区和打赏 | 读数据 + `specs/readme-author.md`，生成 Markdown |
+| 生成落地页联系方式模块 | 读数据 + `specs/footer.md`，按站点设计生成 |
+| 设计一个新的页脚 | 只读 `specs/footer.md` + 数据，按宿主设计系统生成 |
 | 如何打赏作者 | 读 `donate.json`，只列 `enabled: true` |
-| 生成完整作者介绍 | 套 `templates/author-card.md`（资料档案，含项目） |
+| 生成完整作者介绍 | 读数据 + `specs/author-card.md`，生成档案 |
 | 更新我的支付宝二维码 | 改 `donate.json` + 替换 `resources/` 图片 |
 | 作者有哪些项目 | 读 `projects.json` |
 
 ---
 
-## 交互作者卡组件
+## 输出契约（specs）
 
-`components/interactive-card/` 是从导航栏「关于我」卡牌组件化后的可复用模块（悬停展开、邮箱分段下划线、图标复制、社交三态循环、微信码浮层）。
+| 契约 | 适用输出 | 关键约束 |
+|------|----------|----------|
+| `components.md` | 组件准入（元契约） | 只收行为复杂的组件；纯视觉走现场生成 |
+| `footer.md` | 站点页脚 | 品牌 / 探索 / 法律与联系 / 打赏 / 版权；深浅色对比、移动端、键盘 |
+| `author-card.md` | 作者档案 | 身份 / 简介 / 资料表 / 链接 / 项目 / 打赏 / 来源 |
+| `interactive-card.md` | 导航栏 About Me 弹窗 | 交互、复制反馈、Esc、触屏、无障碍 |
+| `legal-modals.md` | 隐私政策 / 服务条款 | 原生 dialog、焦点、滚动、真实文案 |
+| `readme-author.md` | README 作者区 | 字段顺序、图片路径、只列启用的打赏 |
+| `text-card.md` | 纯文本名片 | 只输出有值字段 |
+| `donate-block.md` | 打赏区块 | enabled + priority，二维码可扫 |
 
-**插入其他项目请优先用 SDK**（页脚 / 资料卡 / 交互卡 / 法律弹窗统一挂载，支持 lang/theme/brand 注入）：
+每份 spec 都带验收清单；网页输出完成后按清单自查。
 
-```js
-AuthorInfo.ready({
-  dataBase: '/author-info/data/',
-  skillBase: '/author-info/',
-  assetBase: '/author-info/components/interactive-card/assets/',
-}).then((api) => {
-  api.mountFooter('#site-foot');
-  api.mountInteractiveCard('#about-btn');
-});
+---
+
+## 校验
+
+`npm run check` 是可执行门禁，改完 `data/`、`specs/` 或 `components/` 后必须跑：
+
+| 命令 | 检查内容 |
+|------|----------|
+| `npm run check:structure` | 必需文件、JSON 解析、图片路径、水印、文档路径、组件目录 |
+| `npm run check:data` | schema 类型 / 必填、日期、URL、priority 唯一、打赏可用性、交互卡 copy 同步 |
+| `npm run check:specs` | 每份契约有标题与验收清单、已在索引登记、SKILL 引用有效 |
+
+```bash
+npm run check
 ```
 
-接口说明见 `templates/integration-sdk.md`（示例中的 `/author-info/` 指部署到站点后的目录，可自行改名）。交互卡底层 API：
+---
+
+## 可复用组件
+
+`components/` 采用准入制：只放交互 / 行为复杂、值得复用的组件，规则见 `specs/components.md`。目前登记了 `interactive-card`（源自导航栏「关于我」卡牌：悬停展开、邮箱分段下划线、图标复制、社交三态循环、微信码浮层）。
 
 ```js
 AuthorInfoCard.mount('#about-me-btn', config, {
@@ -150,19 +190,24 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 });
 ```
 
+`config` 来自 `data/card.json`。完整说明见 `components/interactive-card/README.md`，交互验收见 `specs/interactive-card.md`。
+
+要新增交互组件：先过 `specs/components.md` 的准入标准，再按 `components/README.md` 建目录、写 spec、登记，`npm run check` 会自动校验组件是否齐全。
+
 ---
 
 ## 预览
 
-静态预览页在 `demo/index.html`（作者卡片 / 联系模块示意），在仓库根目录起任意静态服务器，例如：
+交互卡示例页在 `components/interactive-card/interactive-card.html`。在仓库根目录起任意静态服务器：
 
 ```bash
 npx serve .
 # 或
-python -m http.server 8080   # 打开 http://localhost:8080/demo/
+python -m http.server 8080
+# 打开 http://localhost:8080/components/interactive-card/interactive-card.html
 ```
 
-预览页数据来自仓库根 `data/`，便于在改 JSON 后快速看效果。右上角可切换**语言（中/英）**与**主题（深/浅）**，所有组件即时重渲染。
+页脚、作者档案、README 等不再提供固定预览页；它们按 `specs/` 生成。
 
 ---
 

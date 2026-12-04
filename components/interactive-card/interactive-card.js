@@ -465,6 +465,12 @@
     if (options.dark) root.classList.add("is-dark");
     var overlay = el("div", "aic-overlay");
     var panel = el("div", "aic-panel");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "false");
+    panel.setAttribute(
+      "aria-label",
+      (options.lang === "en" ? "About " : "关于 ") + (config.owner_name || "")
+    );
     var cardHost = el("div", "aic-card-host");
     panel.appendChild(cardHost);
     overlay.appendChild(panel);
@@ -489,17 +495,43 @@
 
     function open() {
       overlay.classList.add("is-open");
+      syncExpanded();
       requestAnimationFrame(place);
     }
 
     function close() {
+      if (!overlay.classList.contains("is-open")) return;
       overlay.classList.remove("is-open");
+      syncExpanded();
+      if (trigger && overlay.contains(document.activeElement)) trigger.focus();
+    }
+
+    function syncExpanded() {
+      if (trigger) {
+        trigger.setAttribute(
+          "aria-expanded",
+          overlay.classList.contains("is-open") ? "true" : "false"
+        );
+      }
     }
 
     if (trigger) {
       trigger.classList.add("aic-trigger");
+      if (!trigger.hasAttribute("role")) trigger.setAttribute("role", "button");
+      if (!trigger.hasAttribute("tabindex")) trigger.setAttribute("tabindex", "0");
+      if (!trigger.hasAttribute("aria-label")) {
+        trigger.setAttribute("aria-label", options.lang === "en" ? "About the author" : "关于作者");
+      }
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-expanded", "false");
       trigger.addEventListener("click", function (e) {
         e.stopPropagation();
+        if (overlay.classList.contains("is-open")) close();
+        else open();
+      });
+      trigger.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+        e.preventDefault();
         if (overlay.classList.contains("is-open")) close();
         else open();
       });

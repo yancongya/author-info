@@ -1,8 +1,15 @@
 {
   "name": "author-info",
-  "version": "2.0.0",
-  "description": "Agent skill that stores and renders author profile, links, projects, and donate info from data/*.json",
+  "version": "3.0.0",
+  "description": "Agent skill that stores author facts in data/*.json and generates README, footer, author card, donate and legal outputs from specs/*.md",
   "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs && node scripts/validate-data.mjs && node scripts/validate-specs.mjs",
+    "check:structure": "node scripts/check.mjs",
+    "check:data": "node scripts/validate-data.mjs",
+    "check:specs": "node scripts/validate-specs.mjs"
+  },
   "keywords": [
     "skill",
     "agent",
@@ -20,9 +27,10 @@
   "files": [
     "SKILL.md",
     "data",
-    "templates",
+    "specs",
     "components",
     "locales",
+    "scripts",
     "README.md",
     "README_EN.md",
     "LICENSE"

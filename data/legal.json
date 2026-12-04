@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "last_updated": "2026-09-12",
-  "note": "法律文档结构化内容。提取自 BlendProof landing（隐私政策 / 服务条款），已参数化为 {{product_name}} / {{email}} / {{effective_date}}。生成页脚时用 templates/legal-modals.html 或分别输出 Markdown。",
+  "note": "法律文档结构化内容。提取自 BlendProof landing（隐私政策 / 服务条款），已参数化为 {{product_name}} / {{email}} / {{effective_date}}。输出页脚或法律弹窗时按 specs/legal-modals.md 生成。",
   "effective_date": "2026-09-12",
   "contact_email": "admin@itycon.cn",
   "product_name": "BlendProof",

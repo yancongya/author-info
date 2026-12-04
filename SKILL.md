@@ -1,40 +1,55 @@
 ---
 name: author-info
-description: 获取并输出作者个人信息（昵称、简介、邮箱、所在地、头像）、社交链接、代表作与打赏/赞助方式，并提供可复用的导航栏交互作者卡组件（About Me 悬浮卡）以及隐私政策/服务条款合规模板。当用户询问作者是谁、作者信息、联系方式、邮箱、GitHub、B站、小红书、博客、作者有哪些项目/作品、如何打赏、如何赞助、如何支持作者、打赏二维码、爱发电，或需要在 README 作者区、文档署名、落地页联系方式、关于页、程序关于对话框中插入作者 bio、作者介绍、作者卡片、完整作者介绍，或需要导航栏作者信息卡牌、关于我悬浮卡片、交互式作者名片、navbar author card、about-me panel 等可复用前端组件，或需要隐私政策、服务条款、legal modal 时使用。覆盖场景包括：获取作者基本信息、查作者 GitHub/社交链接、生成 README 作者区、生成落地页联系模块、生成打赏区块、生成纯文本名片、生成完整作者卡片、嵌入 interactive-card 交互组件、生成隐私政策与服务条款、更新/修改作者信息或打赏方式或头像。
+description: 获取并输出作者个人信息（昵称、简介、邮箱、所在地、头像）、社交链接、代表作与打赏/赞助方式，并按 specs 内容契约生成 README 作者区、纯文本名片、落地页页脚、作者档案、打赏区块、隐私政策/服务条款等输出；组件目录采用准入制，当前准入组件是导航栏作者信息交互弹窗（About Me 悬浮卡），新的交互性复用组件按 specs/components.md 接纳。当用户询问作者是谁、作者信息、联系方式、邮箱、GitHub、B站、小红书、博客、作者有哪些项目/作品、如何打赏、如何赞助、如何支持作者、打赏二维码、爱发电，或需要在 README 作者区、文档署名、落地页联系方式、关于页、程序关于对话框中插入作者 bio、作者介绍、作者卡片、完整作者介绍，或需要导航栏作者信息卡牌、关于我悬浮卡片、交互式作者名片、navbar author card、about-me panel，或需要隐私政策、服务条款、legal modal 时使用。覆盖场景包括：获取作者基本信息、查作者 GitHub/社交链接、生成 README 作者区、生成落地页联系模块、生成打赏区块、生成纯文本名片、生成完整作者卡片、嵌入 interactive-card 交互组件、新增可复用交互组件、生成隐私政策与服务条款、更新/修改作者信息或打赏方式或头像。
 ---
 
 # author-info
 
-从本 skill 的 `data/*.json` 读取作者信息，并按模板输出。功能保持单一：**只做读取与格式化输出，以及引导用户更新数据文件**。
+从本 skill 的 `data/*.json` 读取作者信息，先读 `specs/` 的对应契约，再按目标项目现场生成输出。
 
-## 数据文件（权威来源）
+**可复用交互组件**放在 `components/`（准入制，当前为 `interactive-card/`）。页脚、作者档案、README、纯文本、打赏、法律弹窗都不提供固定视觉模板；只做静态皮肤的也不进组件。
 
-| 文件 | 职责 |
+## 数据与规范（权威来源）
+
+| 路径 | 职责 |
 |------|------|
 | `data/profile.json` | 姓名、简介、邮箱、所在地、公司、头像 |
-| `data/links.json` | 社交与主页链接（唯一外链权威源，禁止与 projects 双写 URL） |
+| `data/links.json` | 社交与主页链接（链接区权威源；项目 URL 在 projects.json，同一地址可在链接区与项目区各保留一次） |
 | `data/donate.json` | 打赏/赞助方式（含开关与优先级） |
 | `data/projects.json` | 代表作 / 项目列表 |
-| `data/card.json` | 导航栏交互作者卡（interactive-card）专用配置 |
+| `data/card.json` | 导航栏交互作者卡专用配置 |
 | `data/legal.json` | 隐私政策 / 服务条款结构化文案（可参数化） |
 | `data/schema.json` | 字段定义、类型、是否必填 |
 | `data/resources/` | 头像、收款码等图片 |
-| `templates/` | 可直接填充的输出模板 |
-| `components/interactive-card/` | 可复用前端组件：导航栏 About Me 交互卡 |
-| `components/author-info-sdk.js` | **统一对接 SDK**（插入其他项目用这个） |
-| `components/parts/*` | **原子组件**（每板块一文件，见 `templates/component-rules.md`） |
-| `templates/integration-sdk.md` | 对接接口说明（参数 / 槽位 / 后端注入） |
-| `templates/component-rules.md` | **强制**：新板块必须原子化/组件化的规范 |
+| `specs/` | **输出契约**：必含信息、语义、无障碍、验收标准；不规定视觉 |
+| `specs/components.md` | **组件准入契约**：何时允许新增可复用交互组件 |
+| `components/` | **准入制可复用交互组件**（当前：`interactive-card/`） |
+| `components/README.md` | 组件登记表与新增步骤 |
+| `components/interactive-card/` | 导航栏 About Me 交互弹窗 |
+
+### 输出契约索引
+
+| 用户要什么 | 读哪份 spec |
+|------------|-------------|
+| 站点页脚 / 落地页联系模块 | `specs/footer.md` |
+| 作者档案 / About / Profile | `specs/author-card.md` |
+| 导航栏作者信息交互弹窗 | `specs/interactive-card.md` |
+| 隐私政策 / 服务条款弹窗 | `specs/legal-modals.md` |
+| README 作者区 | `specs/readme-author.md` |
+| 纯文本名片 | `specs/text-card.md` |
+| 打赏区块 | `specs/donate-block.md` |
 
 ## 硬性规则
 
 1. **永远以 `data/` 下最新 JSON 为准**，禁止使用记忆、对话历史或示例里的旧数据。
-2. **路径解析**：JSON 中的图片路径（如 `data/resources/avatar.webp`）相对于 **skill 根目录**（即本 `SKILL.md` 所在目录）解析。Skill 可能安装在项目 `.cursor/skills/author-info/`、`.claude/skills/author-info/`、`.mimocode/skills/author-info/`，或用户全局目录 `~/.claude/skills/author-info/`、`~/.cursor/skills/author-info/`、`~/.config/mimocode/skills/author-info/` 等位置。读取时先定位 SKILL.md 所在目录，再拼相对路径，**禁止写死绝对路径或依赖仓库外层目录**（如 `<repo>/skills/<name>/data/...`）。
+2. **路径解析**：JSON 中的图片路径（如 `data/resources/avatar.webp`）相对于 **skill 根目录**（即本 `SKILL.md` 所在目录）解析。Skill 可能安装在项目 `.cursor/skills/author-info/`、`.claude/skills/author-info/`、`.mimocode/skills/author-info/`，或用户全局目录 `~/.claude/skills/author-info/`、`~/.cursor/skills/author-info/`、`~/.config/mimocode/skills/author-info/` 等位置。读取时先定位 SKILL.md 所在目录，再拼相对路径，**禁止写死绝对路径或依赖仓库外层目录**。
 3. **只输出 `enabled: true` 的打赏方式**，并按 `priority` 升序。
 4. **占位符/空值**：若 URL 含 `your-`、`example.com` 等占位模式，或字段为 `null`/空，**不得编造**；跳过该项并在结果里注明「缺失」。
 5. **文件缺失**：若所需 JSON 不存在，明确告知用户缺哪个文件，引导其创建，不要静默跳过。
 6. **双语**：`bio`/`location`/`description` 可能是字符串或 `{zh,en}` 对象；按用户语言取值，对象缺该语言时回退 `zh`，再回退另一语言。
-7. **UI/板块必须原子化组件化（强制）**：任何新界面板块、任何升级都新建 `components/parts/<name>.js` 导出 `AuthorInfoParts.<name>`，由 `AuthorInfo.compose()` / `mountXxx` 挂载；**禁止**在 `index.html` 或 `app.js` 内联板块渲染。细则见 `templates/component-rules.md`。
+7. **网页输出默认现场设计（强制）**：页脚、作者档案、法律弹窗等网页输出，先读 `specs/` + `data/`，再按宿主设计系统生成；**禁止**套用固定页脚/卡片/弹窗模板，也禁止把某一套配色、字体、间距当成默认答案。
+8. **组件准入**：`components/` 只放交互 / 状态 / 无障碍复杂到 spec 描述不清的组件；每个组件必须有 `README.md`、可运行 demo、`specs/<name>.md`，并在 `components/README.md` 登记。纯视觉排版不进组件。
+9. **不要重新引入 `templates/` 或 `patterns/`**：固定输出模板和皮肤不再维护；交互卡等准入组件是唯一例外，新增前先读 `specs/components.md`。
 
 ## 读取策略（按需加载）
 
@@ -44,52 +59,50 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 | GitHub / 社交 / 链接 | `links.json` |
 | 项目 / 作品 | `projects.json` |
 | 打赏 / 赞助 / 二维码 | `donate.json` |
-| README 作者区 / 完整卡片 / 落地页 | 上述全部 + 对应 `templates/` |
-| 导航栏交互作者卡 / About Me 悬浮卡 | `data/card.json` + `components/interactive-card/` |
-| 隐私政策 / 服务条款 / 法律弹窗 | `data/legal.json` + `templates/legal-modals.html` |
+| 站点页脚 / 落地页联系模块 | 上述数据 + `specs/footer.md` |
+| 作者档案 / 完整作者介绍 | 上述数据 + `specs/author-card.md` |
+| README 作者区 | 上述数据 + `specs/readme-author.md` |
+| 纯文本名片 | `profile.json` + `links.json` + `donate.json` + `specs/text-card.md` |
+| 单独打赏区块 | `donate.json` + `specs/donate-block.md` |
+| 隐私政策 / 服务条款 / 法律弹窗 | `data/legal.json` + `specs/legal-modals.md` |
+| 导航栏交互作者卡 / About Me 悬浮卡 | `data/card.json` + `specs/interactive-card.md` + `components/interactive-card/` |
+| 新增 / 复用交互性强的组件 | `specs/components.md` + `components/README.md` |
 | 校验字段含义 | `data/schema.json` |
-| 预览页切语言/主题 | 仓库根 `index.html` 右上角控制；组件支持 `lang` + light/dark |
 
 ## 输出工作流
 
 1. 确认 skill 根目录，读取所需 JSON。
-2. 选择模板或格式：
-   - 纯文本名片 → `templates/text-card.md`（聊天/纯文本）
-   - README 作者区 + 打赏 → `templates/readme-author.md`（文档署名区）
-   - 仅打赏区块 → `templates/donate-block.md`
-   - 完整作者卡片 → `templates/author-card.md`（**资料档案**：身份/链接/项目/打赏全量，适合 About/Profile）
-   - 落地页联系模块（HTML）→ `templates/landing-contact.html`（**站点页脚**：品牌栏 + 探索 + 法律与联系 + 版权条；**不做 hero/console 区块**）
-3. 用 JSON 中的**当前值**填充模板占位符（`{{...}}`），删掉未用到的可选块。
-4. 交付时注明数据来源文件；不要在结果里保留 `{{` 占位符。
-5. 若用户要**网页导航栏交互作者卡**，不要重写 UI：直接复用 `components/interactive-card/`（见下节）。
-
-## 模板占位符约定
-
-```
-{{name}} {{name_en}} {{bio_zh}} {{bio_en}} {{email}} {{location_zh}} {{location_en}}
-{{company}} {{avatar_path}} {{avatar_fallback}}
-{{#links}} ... {{/links}}          <!-- 按 priority 展开链接 -->
-{{#projects}} ... {{/projects}}    <!-- 按 priority 展开项目 -->
-{{#donate}} ... {{/donate}}        <!-- 仅 enabled:true，按 priority -->
-```
-
-展开时：链接用 `display_name` + `url`；打赏用 `display_name` + `url` 或 `qrcode` 图片。
+2. 选择对应的 `specs/<surface>.md`，把「必含信息」当作硬性清单。
+3. 判断输出性质：
+   - **纯文本 / Markdown**：按 spec 的字段与顺序生成，直接交付；不输出 `{{...}}`。
+   - **网页（HTML/CSS/JS）**：先观察宿主项目的设计系统（CSS 变量、字体、间距、圆角、主题、组件），再现场生成结构、样式和交互。宿主没有设计系统时，给出最小可维护方案并说明 tokens。
+   - **交互作者卡**：不要重写 UI，直接复用 `components/interactive-card/`，按 `specs/interactive-card.md` 验收。
+   - **新增可复用交互组件**：先过 `specs/components.md` 的准入标准，再按 `components/README.md` 建目录、写 spec、登记；只做静态皮肤的不建组件。
+4. 用 JSON 中的**当前值**填充内容；删除缺失字段，不写「暂无」。
+5. 交付时注明数据来源文件与采用的 spec；不要在结果里保留 `{{` 占位符。
+6. 网页输出完成后，按 spec 的验收清单自查（信息齐全、深浅色对比、键盘操作、手机端无溢出）。
+7. 维护本仓库（改 `data/`、`specs/`、`components/`）后运行 `npm run check`：结构 + 数据 schema/一致性 + spec 完整性。
 
 ## 输出格式选择
 
-| 需求 | 格式 |
-|------|------|
-| 聊天里快速回答 | 纯文本 / Markdown 列表 |
-| README / 文档 | Markdown（表格或模板） |
-| 网页 / 落地页 contact 转化条 | HTML 片段 | **`landing-contact`** |
-| 独立 About / Profile / 作者档案 | Markdown 资料卡 | **`author-card`** |
-| 需要头像/收款码 | Markdown 图片嵌入或 HTML `<img>` | 对应模板 |
+| 需求 | 格式 | 约束 |
+|------|------|------|
+| 聊天里快速回答 | 纯文本 / Markdown 列表 | `specs/text-card.md` |
+| README / 文档 | Markdown | `specs/readme-author.md` |
+| 网页 / 落地页页脚 | HTML / CSS | `specs/footer.md`，现场设计 |
+| 独立 About / Profile / 作者档案 | Markdown 或 HTML | `specs/author-card.md` |
+| 仅打赏区块 | Markdown / HTML | `specs/donate-block.md` |
+| 隐私政策 / 服务条款 | HTML 弹窗或 Markdown | `specs/legal-modals.md` |
+| 导航栏交互作者卡 | 组件 | `components/interactive-card/` + `specs/interactive-card.md` |
+| 交互性强的复用组件 | 组件 | 先读 `specs/components.md`，在 `components/` 下维护 |
 
-**author-card vs landing-contact**：前者是「作者档案」（信息全、可独立成页，含项目，暖纸质感资料表）；后者是「站点页脚」（品牌 / 探索 / 法律与联系 / 版权条，挂在落地页底部）。不要混用，也不要把页脚做成 hero 区块。
+**author-card vs 站点页脚**：前者是「作者档案」（信息全、可独立成页，含项目）；后者是「站点页脚」（品牌 / 探索 / 法律与联系 / 版权条，挂在落地页底部）。不要混用，也不要把页脚做成 hero 区块。
 
-图片嵌入时路径保持 skill 相对路径；若输出目标不在 skill 内，提醒用户复制 `data/resources/` 或改为绝对/自托管路径。
+图片嵌入时路径保持 skill 相对路径；若输出目标不在 skill 内，提醒用户复制 `data/resources/` 或改为自托管路径。
 
-## 交互作者卡组件（components/interactive-card）
+## 可复用组件
+
+`components/` 采用准入制：只放交互 / 行为复杂、值得复用的组件，规则见 `specs/components.md`。目前登记了 `interactive-card`。
 
 来源：image-compression 项目导航栏「关于我」卡牌。已组件化，可直接嵌入任意站点。
 
@@ -97,7 +110,8 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 |------|------|
 | `components/interactive-card/interactive-card.css` | 样式（作用域 `.aic-*`，避免污染） |
 | `components/interactive-card/interactive-card.js` | 行为 API：`AuthorInfoCard.mount` |
-| `components/interactive-card/interactive-card.html` | 集成示例（注释版） |
+| `components/interactive-card/interactive-card.html` | 集成示例（注释版，可直接打开预览） |
+| `components/interactive-card/README.md` | 接入说明 |
 | `components/interactive-card/assets/` | 图标（png 静态 / webp 悬停动画）与微信码 |
 | `data/card.json` | 文案、邮箱分段、循环账号等配置 |
 
@@ -114,12 +128,13 @@ AuthorInfoCard.mount('#about-me-btn', config, {
   mode: 'popover',          // 或 'inline'
   base: './',                 // avatar / wechat_qrcode 相对路径基准
   assetBase: './components/interactive-card/assets/',
-  lang: 'zh',               // 或 'en'
-  dark: false               // true 启用暗色卡
+  lang: 'zh',                 // 或 'en'
+  dark: false                 // true 启用暗色卡
 });
 ```
 
-4. 文案与复制内容一律以 `data/card.json` 为准；社交循环项对应 `links.json` / `donate.json` URL 时不要双写，card.json 的 `copy` 填最终要复制的字符串。
+4. 文案与复制内容一律以 `data/card.json` 为准；社交循环项对应 `links.json` / `donate.json` URL 时不要双写，`card.json` 的 `copy` 填最终要复制的字符串。
+5. 交互与无障碍验收见 `specs/interactive-card.md`。
 
 ### 与数据文件的关系
 
@@ -144,17 +159,6 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 4. 同步更新 `last_updated`（`YYYY-MM-DD`）。
 5. 若同一 URL 曾在多文件出现，只保留权威处（链接 → `links.json`，打赏 → `donate.json`）。
 
-## 完整作者卡片（资料档案）
-
-用户要「完整作者介绍 / 作者卡片 / 作者档案」时，使用 `templates/author-card.md`：
-
-- 资料表：头像、昵称、简介、邮箱、所在地、公司
-- 链接（`links.json`）
-- **代表作**（`projects.json`，含简介）
-- 打赏区块（`donate.json` 中 enabled 项）
-
-落地页只要联系转化时，**不要用这套**，改用 `landing-contact.html`。
-
 ## 错误处理
 
 | 情况 | 行为 |
@@ -164,19 +168,22 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 | 必填字段空 | 明确列出缺失字段 |
 | 图片路径不存在 | 告知缺失文件，文本部分照常输出 |
 | 全部打赏方式 `enabled: false` | 输出「当前未开启打赏」 |
+| 宿主没有设计系统 | 给出最小 token 方案，说明可替换点，不硬套一套皮肤 |
+| 用户要求「用现成样式」 | 仓库不再提供固定皮肤；按 spec 生成一版，并说明可调整的 tokens |
 
 ## 典型指令
 
 | 用户说 | 期望行为 |
 |--------|----------|
-| 获取作者基本信息 | 读 `profile.json`，纯文本/Markdown |
+| 获取作者基本信息 | 读 `profile.json`，按 `specs/text-card.md` 输出 |
 | 作者的 GitHub 是什么 | 读 `links.json`，给出 github 链接 |
-| 在 README 里加作者区和打赏 | 读全部数据，套 `readme-author.md` |
-| 生成落地页联系方式模块 / 页尾联系条 | 套 `landing-contact.html`（站点页脚，含隐私/条款入口） |
-| 生成隐私政策 / 服务条款 | 套 `legal-modals.html`，文案以 `legal.json` 为准 |
+| 在 README 里加作者区和打赏 | 读全部数据 + `specs/readme-author.md`，生成 Markdown |
+| 生成落地页联系方式模块 / 页尾联系条 | 读 `specs/footer.md` + 数据，按站点设计现场生成 |
+| 设计一个新的页脚（不要现成模板） | 只读 `specs/footer.md` + 数据，按宿主设计系统生成 |
+| 生成隐私政策 / 服务条款 | 读 `data/legal.json` + `specs/legal-modals.md`，生成弹窗或 Markdown |
 | 如何打赏作者 | 读 `donate.json`，只列 enabled 项 |
-| 生成完整作者介绍 / 作者档案 | 套 `author-card.md`（含项目与打赏） |
+| 生成完整作者介绍 / 作者档案 | 读 `specs/author-card.md` + 数据，生成档案 |
 | 把导航栏作者卡嵌到我的网页 | 复用 `components/interactive-card/` + `card.json` |
-| 把作者页脚/卡片嵌到其他项目 | 用 `components/author-info-sdk.js`（见 `templates/integration-sdk.md`） |
+| 加一个交互性很强的复用组件 | 读 `specs/components.md`，准入后建 `components/<name>/` + `specs/<name>.md` |
 | 更新我的支付宝二维码 | 指导改 `donate.json` + 替换资源图 |
 | 作者有哪些项目 | 读 `projects.json` |

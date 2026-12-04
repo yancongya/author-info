@@ -267,19 +267,18 @@
   pointer-events: auto;
   transform: translateY(0);
   justify-content: flex-start;
-  padding-top: 52px;
+  padding-top: 40px;
   transition-delay: 0.2s;
 }
 
-/* 默认态摘要：只在收起时显示，避开右侧图标 */
+/* 默认态摘要：只在收起时显示，给右侧四个图标留出空间，避免文字压在图标上 */
 .aic-teaser {
   position: absolute;
   left: 14px;
-  right: 108px;
+  right: 208px;
   top: 50%;
   transform: translateY(-50%);
-  display: flex;
-  align-items: center;
+  display: block;
   min-width: 0;
   height: 1.3em;
   color: #f0f0f0;
@@ -558,13 +557,13 @@
   }
 
   .aic-card:hover .aic-content {
-    padding-top: 44px;
+    padding-top: 34px;
   }
 
   .aic-teaser {
     font-size: 0.75rem;
     left: 12px;
-    right: 100px;
+    right: 164px;
   }
 
   .aic-email {

@@ -1,25 +1,39 @@
 # Author Info Skill
 
-Agent Skill for storing and retrieving author information: name, bio, contact, social links, projects, and donate methods.
+Agent Skill for storing and retrieving author information: name, bio, contact, social links, projects, donate methods, and privacy / terms copy.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ---
 
-## The Problem
+## Design Principles
 
-- Copy-pasting author contact into every README
-- Landing / about pages need author + donate blocks
-- Manual copies go stale and inconsistent
+**Data is the single source of truth, specs are the output contract, visuals follow the host project.**
 
-This skill keeps author facts in `data/*.json`. The agent renders from templates and **always reads the live JSON**.
+- `data/*.json`: author facts, maintained in one place;
+- `specs/*.md`: what each output must contain, plus semantics and acceptance criteria;
+- `components/`: **admission-based reusable interactive components** — only UI whose behavior is too complex to capture in prose; currently the navbar author-info popover.
+
+There are **no fixed footer, author-card, legal-modal, or Markdown templates**. Those outputs are generated from `specs/` so one visual template does not constrain every site. Read `specs/components.md` before adding an interactive component.
+
+### Why no fixed templates
+
+A fixed footer or card template locks colors, typography, spacing, and DOM structure together; adopting it into another project means fighting its styles first. This skill fixes **information and constraints**, not **layout**:
+
+- What a footer must contain, how it is labeled, how to verify it → `specs/footer.md`
+- What an author dossier must include → `specs/author-card.md`
+- Field order for README / plain text / donate → the matching spec
+- The interactive card stays a reusable component because its interaction and design are specific (admission rules: `specs/components.md`)
 
 ---
 
 ## Features
 
 - Query author basics, social links, and projects
-- Emit README author section, landing contact module, plain-text card, donate block, full author card
+- Generate README author sections, landing-page footers, plain-text cards, donate blocks, and full author dossiers from specs
+- Generate privacy / terms dialogs from specs
+- Reuse admitted interactive components (currently the navbar author card)
+- Admit new reusable interactive components via `specs/components.md`
 - Guide updates to the data files (email, links, QR codes, etc.)
 
 ---
@@ -31,11 +45,19 @@ This skill keeps author facts in `data/*.json`. The agent renders from templates
 ├── SKILL.md                 # triggers + workflow
 ├── data/                    # canonical JSON (profile / links / donate / projects / card / legal / schema)
 │   └── resources/           # avatar & payment QR images
-├── templates/               # output templates (text-card / readme-author / landing-contact / ...)
-├── components/              # author-info-sdk.js / parts/ / interactive-card/
+├── specs/                   # output contracts: required info / semantics / a11y / acceptance
+│   ├── components.md        # component admission rules
+│   ├── footer.md
+│   ├── author-card.md
+│   ├── interactive-card.md
+│   ├── legal-modals.md
+│   ├── readme-author.md
+│   ├── text-card.md
+│   └── donate-block.md
+├── components/
+│   ├── README.md            # component registry + how to add one
+│   └── interactive-card/    # current admitted component (navbar About Me popover)
 ├── locales/                 # zh-CN.json / en-US.json
-├── demo/                    # optional static preview, not part of the skill payload
-│   └── index.html / app.js / styles.css
 └── README.md / README_EN.md / LICENSE / package.json
 ```
 
@@ -86,8 +108,6 @@ The **whole repo directory is the skill root** (`SKILL.md` sits at the top level
 | MiMo Desktop (project) | `<project>/.mimocode/skills/author-info/` |
 | Windsurf / others | that host's skills directory + `author-info/` |
 
-> The repo root is the skill root: `data/`, `templates/`, `components/`, `locales/` sit next to `SKILL.md`; `demo/` is only a preview and can be deleted.
-
 On Windows the user home is usually `C:\Users\<you>\`. Some hosts also scan `%APPDATA%` config folders — follow that host's docs.
 
 Image paths in JSON (e.g. `data/resources/avatar.webp`) resolve **relative to the skill root** (the folder that contains `SKILL.md`).
@@ -100,26 +120,62 @@ Examples:
 - "What's the author's GitHub?"
 - "Add an author section and donate block to the README"
 - "Generate a landing-page contact module"
+- "Design a footer that matches my site"
 - "Generate a full author card"
 - "How can I support the author?"
 - "Update my Alipay QR code"
 
 | User says | Agent does |
 |-----------|------------|
-| Get author basics | read `profile.json`, emit text card |
+| Get author basics | read `profile.json`, follow `specs/text-card.md` |
 | Author GitHub? | read `links.json`, return that link |
-| README author + donate | fill `templates/readme-author.md` |
-| Landing contact module | fill `templates/landing-contact.html` (site footer) |
+| README author + donate | data + `specs/readme-author.md`, generate Markdown |
+| Landing contact module | data + `specs/footer.md`, design for the site |
+| Design a new footer | only `specs/footer.md` + data, follow the host design system |
 | How to donate | read `donate.json`, list `enabled: true` only |
-| Full author intro | fill `templates/author-card.md` (dossier with projects) |
+| Full author intro | data + `specs/author-card.md` |
+| Add a behavior-heavy reusable component | read `specs/components.md`, then create `components/<name>/` + `specs/<name>.md` |
 | Update Alipay QR | edit `donate.json` + replace image |
 | Author projects? | read `projects.json` |
 
 ---
 
-## Interactive author card
+## Output Contracts (specs)
 
-`components/interactive-card/` is the reusable navbar "About Me" card (hover expand, email-segment underlines, icon copy actions, social cycle, WeChat QR overlay).
+| Contract | Output | Key constraints |
+|----------|--------|-----------------|
+| `components.md` | Component admission (meta) | behavior-heavy only; visual-only stays generated |
+| `footer.md` | Site footer | brand / explore / legal & contact / donate / copyright; contrast, mobile, keyboard |
+| `author-card.md` | Author dossier | identity / bio / facts / links / projects / donate / source |
+| `interactive-card.md` | Navbar About Me popover | interaction, copy feedback, Esc, touch, a11y |
+| `legal-modals.md` | Privacy / terms | native dialog, focus, scrolling, real copy |
+| `readme-author.md` | README author section | field order, image paths, enabled donate only |
+| `text-card.md` | Plain-text card | only non-empty fields |
+| `donate-block.md` | Donate block | enabled + priority, scannable QR |
+
+Every spec includes an acceptance checklist; run it after generating web output.
+
+---
+
+## Checks
+
+`npm run check` is the executable gate; run it after editing `data/`, `specs/`, or `components/`:
+
+| Command | What it checks |
+|---------|----------------|
+| `npm run check:structure` | required files, JSON parsing, image paths, watermarks, doc paths, component folders |
+| `npm run check:data` | schema types / required fields, dates, URLs, unique priorities, donate usability, card copy sync |
+| `npm run check:specs` | each contract has a title and acceptance checklist, is indexed, and SKILL references resolve |
+
+```bash
+npm run check
+```
+
+---
+
+## Reusable components
+
+`components/` is admission-based: it only holds components whose interaction or behavior is too complex to capture in prose; rules live in `specs/components.md`. Currently registered: `interactive-card` (navbar "About Me" card: hover expand, email-segment underlines, icon copy actions, social cycle, WeChat QR overlay).
 
 ```js
 AuthorInfoCard.mount('#about-me-btn', config, {
@@ -130,21 +186,24 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 });
 ```
 
-See `data/card.json` and `templates/interactive-card-embed.md`. `demo/index.html` demos both popover and inline modes.
+`config` comes from `data/card.json`. See `components/interactive-card/README.md` for integration, and `specs/interactive-card.md` for acceptance.
+
+To add an interactive component: pass the admission criteria in `specs/components.md`, then follow `components/README.md` to create the folder, spec, and registry entry; `npm run check` validates the structure.
 
 ---
 
 ## Preview
 
-A static demo lives at `demo/index.html` (author card / contact module). Serve the repo root with any static server:
+The interactive-card example lives at `components/interactive-card/interactive-card.html`. Serve the repo root with any static server:
 
 ```bash
 npx serve .
 # or
-python -m http.server 8080   # open http://localhost:8080/demo/
+python -m http.server 8080
+# open http://localhost:8080/components/interactive-card/interactive-card.html
 ```
 
-The demo loads the root `data/` so you can sanity-check JSON edits. Top-right controls switch **language (zh/en)** and **theme (dark/light)**; all components re-render live.
+Footers, author dossiers, and README sections no longer ship fixed previews; they are generated from `specs/`.
 
 ---
 

@@ -1,10 +1,10 @@
 {
-  "schema_version": "2.0",
-  "last_updated": "2026-09-12",
+  "schema_version": "3.0",
+  "last_updated": "2026-12-12",
   "note": "法律文档结构化内容。提取自 BlendProof landing（隐私政策 / 服务条款），已参数化为 {{product_name}} / {{email}} / {{effective_date}}。输出页脚或法律弹窗时按 specs/legal-modals.md 生成。",
   "effective_date": "2026-09-12",
-  "contact_email": "admin@itycon.cn",
-  "product_name": "BlendProof",
+  "contact_email": "@site.contact.legal",
+  "product_name": "@site.product.name",
   "privacy": {
     "title": { "zh": "隐私政策", "en": "Privacy Policy" },
     "sections": [
@@ -74,5 +74,14 @@
   "notice": {
     "zh": "禁止上传色情、暴力、恐怖主义、违法或侵犯他人权益的文件与内容。用户提交内容仅代表其作者，不代表 {{product_name}} 立场。",
     "en": "Uploading pornographic, violent, terrorist, illegal or rights-infringing files or content is prohibited. User-submitted content represents its author only, not {{product_name}}."
+  },
+  "license_defaults": {
+    "spdx": "MIT",
+    "copyright_holder": "Tycon (烟囱鸭)",
+    "url": "https://opensource.org/licenses/MIT"
+  },
+  "disclaimer": {
+    "zh": "本工具/脚本按“现状”提供，作者不对因使用本软件产生的任何直接或间接损失承担责任；使用前请自行备份重要工程文件。",
+    "en": "This tool/script is provided \"AS IS\", without warranty of any kind. Please back up important project files before use."
   }
 }

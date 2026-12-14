@@ -4,7 +4,7 @@
 
 | 组件 | 用途 | 数据 | 契约 |
 |------|------|------|------|
-| `components/interactive-card/` | 导航栏 About Me 交互弹窗（首个准入组件） | `data/card.json` | `specs/interactive-card.md` |
+| `components/interactive-card/` | 导航栏 About Me 交互弹窗（首个准入组件） | `data/card.json`（`@ref` 绑定） | `specs/interactive-card.md`、`card.schema.json` |
 
 ## 什么时候新增组件
 

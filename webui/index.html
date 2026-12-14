@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>author-info · 可视化编辑台</title>
+    <link rel="stylesheet" href="./webui.css" />
+  </head>
+  <body>
+    <header class="studio-head">
+      <div class="studio-head__brand">
+        <p class="eyebrow">author-info · visual studio</p>
+        <h1>可视化编辑台</h1>
+      </div>
+      <span id="manifest-version" class="head-meta">manifest</span>
+      <span id="save-state" class="save-state">加载中…</span>
+      <div class="head-actions">
+        <button type="button" id="btn-json" class="btn">原始 JSON</button>
+        <button type="button" id="btn-validate" class="btn">校验</button>
+        <button type="button" id="btn-save" class="btn btn--primary">保存</button>
+      </div>
+    </header>
+
+    <main class="studio-shell">
+      <section class="studio-canvas" aria-label="编辑画布">
+        <div class="canvas-bar">
+          <div class="seg" role="group" aria-label="预览视图">
+            <button type="button" class="seg__btn is-active" data-view="card">卡片</button>
+            <button type="button" class="seg__btn" data-view="interactive">交互卡</button>
+            <button type="button" class="seg__btn" data-view="footer">页脚</button>
+            <button type="button" class="seg__btn" data-view="text">文本</button>
+            <button type="button" class="seg__btn" data-view="readme">README</button>
+          </div>
+
+          <div class="canvas-tools">
+            <div class="seg" role="group" aria-label="编辑模式">
+              <button type="button" class="seg__btn is-active" data-mode="edit">编辑</button>
+              <button type="button" class="seg__btn" data-mode="preview">预览</button>
+            </div>
+            <div class="seg" role="group" aria-label="预览语言">
+              <button type="button" class="seg__btn is-active" data-lang="zh">中</button>
+              <button type="button" class="seg__btn" data-lang="en">EN</button>
+            </div>
+            <div class="seg" role="group" aria-label="预览主题">
+              <button type="button" class="seg__btn is-active" data-theme="dark">深</button>
+              <button type="button" class="seg__btn" data-theme="light">浅</button>
+            </div>
+          </div>
+
+          <span id="preview-status" class="preview-status">等待同步</span>
+        </div>
+
+        <div class="canvas-stage">
+          <iframe id="preview-frame" class="preview-frame" src="preview-frame.html" title="实时预览"></iframe>
+          <div id="canvas-hint" class="canvas-hint">
+            <span class="canvas-hint__dot"></span>
+            编辑模式：双击文字修改，单击头像 / 二维码换图
+          </div>
+          <div id="log-panel" class="log-panel" hidden>
+            <div class="log-head">
+              <span>校验输出</span>
+              <span id="log-status" class="log-status"></span>
+              <button type="button" id="log-close" class="log-close">收起</button>
+            </div>
+            <pre id="log-output"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="json-drawer" class="drawer" hidden>
+      <div class="drawer__backdrop" data-json-close></div>
+      <section class="drawer__panel" role="dialog" aria-modal="true" aria-label="原始 JSON">
+        <header class="drawer__head">
+          <div>
+            <p class="eyebrow">advanced</p>
+            <h2>原始 JSON</h2>
+          </div>
+          <select id="json-dataset" class="select" aria-label="选择数据集"></select>
+          <button type="button" id="json-close" class="btn">关闭</button>
+        </header>
+        <textarea id="json-view" class="json-view" spellcheck="false"></textarea>
+        <p id="json-error" class="json-error" hidden></p>
+        <footer class="drawer__foot">
+          <span class="drawer__hint">日常改文字请直接双击画布；这里用于增删项和隐藏字段。</span>
+          <button type="button" id="json-format" class="btn">格式化</button>
+          <button type="button" id="json-apply" class="btn btn--primary">应用</button>
+        </footer>
+      </section>
+    </div>
+
+    <noscript>编辑台需要启用 JavaScript；同时请用 <code>python scripts/serve.py</code> 启动本地服务器。</noscript>
+
+    <script src="./lib/api.js"></script>
+    <script src="./lib/editor.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

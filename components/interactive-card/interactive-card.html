@@ -38,6 +38,35 @@
       text-transform: uppercase;
       color: #5c574f;
     }
+    .demo__controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .demo__controls button {
+      font: inherit;
+      font-size: 13px;
+      padding: 6px 12px;
+      border: 1px solid #d8d2c8;
+      border-radius: 8px;
+      background: #fff;
+      color: #1c1b19;
+      cursor: pointer;
+    }
+    .demo__controls button:hover {
+      border-color: #6c5ce7;
+      color: #6c5ce7;
+    }
+    .demo__controls button:focus-visible {
+      outline: 2px solid #6c5ce7;
+      outline-offset: 2px;
+    }
+    .demo__hint {
+      margin: 0;
+      font-size: 12px;
+      color: #5c574f;
+      line-height: 1.5;
+    }
     @media (max-width: 640px) {
       body { padding: 20px; }
       .demo { gap: 20px; }
@@ -53,12 +82,17 @@
   1) 弹层模式（导航栏按钮，点击弹出）
      - 在导航栏放一个 trigger（img/button），id 随意
      - 引入 interactive-card.css / interactive-card.js
-     - AuthorInfoCard.mount('#about-me-btn', config, { mode: 'popover', base: '<skill或站点根>', assetBase: '<...>/assets/' })
+     - const card = AuthorInfoCard.mount('#about-me-btn', config, { mode: 'popover', base: '<根>', assetBase: '<...>/assets/' })
   2) 内联模式（直接嵌在页面某处）
-     - AuthorInfoCard.mount('#card-host', config, { mode: 'inline', ... })
+     - const card = AuthorInfoCard.mount('#card-host', config, { mode: 'inline', ... })
+
+  mount() 返回实例，方便在 SPA 里管理生命周期：
+     card.open() / card.close() / card.toggle() / card.isOpen()
+     card.setTheme(true | false | undefined)   // 深 / 浅 / 跟随系统
+     card.destroy()                            // 解绑监听并移除 DOM
 
   config 来源：data/card.json
-  头像/二维码路径相对 base 解析；图标相对 assetBase 解析。
+  头像/二维码路径相对 base 解析；图标相对 assetBase 解析（漏传会没有图标）。
   完整样式与行为见同目录 interactive-card.css / interactive-card.js。
   交互与无障碍验收见 specs/interactive-card.md。
 -->
@@ -87,36 +121,113 @@
     <span class="demo__label">Inline · dark</span>
     <div id="card-host-dark"></div>
   </div>
+
+  <!-- ④ 实例生命周期演示：主题切换与卸载 -->
+  <div class="demo__section">
+    <span class="demo__label">Instance API</span>
+    <div class="demo__controls">
+      <button type="button" data-theme="auto">跟随系统</button>
+      <button type="button" data-theme="light">浅色</button>
+      <button type="button" data-theme="dark">深色</button>
+      <button type="button" data-act="toggle">开 / 关弹层</button>
+      <button type="button" data-act="destroy">卸载</button>
+      <button type="button" data-act="remount">重新挂载</button>
+    </div>
+    <p class="demo__hint">调用实例上的 setTheme() / toggle() / destroy()，不需要碰内部 DOM。</p>
+  </div>
 </div>
 
 <script src="./interactive-card.js"></script>
 <script>
-  // 示例：从 data/card.json 加载后挂载（也可直接内嵌 config 对象）
-  fetch("../../data/card.json")
-    .then(function (r) {
-      return r.json();
-    })
-    .then(function (config) {
-      AuthorInfoCard.mount("#about-me-btn", config, {
-        mode: "popover",
-        base: "../../", // avatar / wechat_qrcode 相对 skill 根
-        assetBase: "./assets/",
-        lang: "zh",
-      });
+  // 示例：从 data/*.json 加载并解析 @ref 后挂载（也可直接内嵌 config 对象）
+  var savedConfig = null;
+  var savedData = null;
+  var instances = [];
+  var popover = null;
+
+  function mountAll(config, data) {
+    popover = AuthorInfoCard.mount("#about-me-btn", config, {
+      mode: "popover",
+      base: "../../", // avatar / wechat_qrcode 相对 skill 根
+      assetBase: "./assets/",
+      lang: "zh",
+      data: data,
+    });
+    instances.push(popover);
+    instances.push(
       AuthorInfoCard.mount("#card-host", config, {
         mode: "inline",
         base: "../../",
         assetBase: "./assets/",
         lang: "zh",
-      });
+        data: data,
+      })
+    );
+    instances.push(
       AuthorInfoCard.mount("#card-host-dark", config, {
         mode: "inline",
         base: "../../",
         assetBase: "./assets/",
         lang: "zh",
         dark: true,
+        data: data,
+      })
+    );
+  }
+
+  function getJson(name) {
+    return fetch("../../data/" + name)
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  Promise.all([
+    getJson("card.json"),
+    getJson("profile.json"),
+    getJson("links.json"),
+    getJson("donate.json"),
+    getJson("site.json"),
+  ]).then(function (arr) {
+    var config = arr[0] || {};
+    var data = {
+      profile: arr[1] || {},
+      links: arr[2] || {},
+      donate: arr[3] || {},
+      site: arr[4] || {},
+    };
+    savedConfig = config;
+    savedData = data;
+    mountAll(config, data);
+
+    document.querySelectorAll("[data-theme]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var t = btn.getAttribute("data-theme");
+        var dark = t === "dark" ? true : t === "light" ? false : undefined;
+        instances.forEach(function (inst) {
+          inst.setTheme(dark);
+        });
       });
     });
+
+    document.querySelectorAll("[data-act]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var act = btn.getAttribute("data-act");
+        if (act === "toggle" && popover) popover.toggle();
+        if (act === "destroy") {
+          instances.forEach(function (inst) {
+            inst.destroy();
+          });
+          instances = [];
+          popover = null;
+        }
+        if (act === "remount" && !instances.length && savedConfig) mountAll(savedConfig, savedData);
+      });
+    });
+  });
 </script>
 </body>
 </html>

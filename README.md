@@ -8,20 +8,23 @@
 
 ## 设计原则
 
-**数据是唯一源，specs 是输出约束，视觉跟随宿主项目。**
+**manifest 是入口，JSON 存事实，MD 存长文本，specs 是输出约束，blueprints 是可选结构，视觉跟随宿主项目。**
 
-- `data/*.json`：作者事实，只在这里维护；
+- `manifest.json`：统一声明数据集、长文本、specs、blueprints、组件与预览视图；
+- `data/*.json`：作者事实与绑定（`@ref` / `link_ref` / `donate_ref`），只在这里维护；
+- `data/content/*.md`：bio、项目介绍、法律条款等长文本；
 - `specs/*.md`：每种输出必须包含什么、语义与验收标准；
+- `blueprints/*.md`：可选的区块与槽位参考，不含视觉；
 - `components/`：**准入制可复用交互组件**——只收交互 / 状态复杂、值得复用的 UI，目前是导航栏作者信息交互弹窗。
 
-除此之外，仓库**不提供固定的页脚、作者档案卡、法律弹窗或 Markdown 模板**。这些输出按 `specs/` 现场生成，避免一套模板约束所有站点设计。新增交互组件前先看 `specs/components.md`。
+除此之外，仓库**不提供固定的页脚、作者档案卡、法律弹窗或 Markdown 模板**。这些输出按 `specs/` 现场生成，避免一套模板约束所有站点设计。`blueprints/` 只给结构，不给配色、字体或 CSS；新增交互组件前先看 `specs/components.md`。
 
 ### 为什么没有固定模板
 
 固定页脚 / 卡片模板会把配色、字体、间距、DOM 结构一起锁死，插进不同项目还要先和宿主样式打架。这个 skill 固定的是**信息与规范**，不是**版式**：
 
-- 页脚必须有哪些信息、如何标注、如何验收 → `specs/footer.md`
-- 作者档案必须包含什么 → `specs/author-card.md`
+- 页脚必须有哪些信息、如何标注、如何验收 → `specs/footer.md`（结构参考 `blueprints/footer.md`）
+- 作者档案必须包含什么 → `specs/author-card.md`（结构参考 `blueprints/author-card.md`）
 - README / 纯文本 / 打赏的字段顺序 → 对应 spec
 - 交互卡因为交互复杂、设计特殊，保留为可复用组件（准入规则见 `specs/components.md`）
 
@@ -43,12 +46,16 @@
 ```text
 .                            # 仓库根目录 = skill 根目录（SKILL.md 就在这一层）
 ├── SKILL.md                 # Skill 定义（触发 + 工作流）
+├── manifest.json            # 唯一入口：数据集 / 内容 / specs / blueprints / 组件
 ├── data/                    # 唯一权威数据
-│   ├── profile.json         # 姓名、简介、邮箱、所在地、头像
+│   ├── profile.json         # 作者事实：姓名、简介、邮箱、所在地、头像
+│   ├── site.json            # 站点 / 品牌 / 产品上下文
 │   ├── links.json           # 社交与主页链接（外链唯一权威源）
 │   ├── donate.json          # 打赏方式（enabled + priority）
-│   ├── projects.json        # 代表作列表
-│   ├── card.json / legal.json / schema.json
+│   ├── projects.json        # 代表作索引：link_ref + content
+│   ├── card.json / legal.json
+│   ├── schemas/            # 按数据集拆分的 JSON Schema（common.json 存共享定义）
+│   ├── content/             # 长文本 Markdown（projects/*.md，预留 legal/*.md）
 │   └── resources/           # avatar、收款码图片
 ├── specs/                   # 输出契约：必含信息 / 语义 / 无障碍 / 验收
 │   ├── components.md        # 组件准入：什么样的交互组件可以复用
@@ -59,10 +66,19 @@
 │   ├── readme-author.md
 │   ├── text-card.md
 │   └── donate-block.md
+├── blueprints/              # 结构蓝图：区块 / 槽位 / 必填字段，不含视觉
 ├── components/
 │   ├── README.md            # 组件登记表与新增步骤
 │   └── interactive-card/    # 当前准入组件（导航栏 About Me 弹窗）
 ├── locales/                 # MiMo Desktop Plugins 展示文案（zh-CN / en-US）
+├── preview/                 # 本地预览控制台（dev-only，不分发）
+│   ├── lib/                 # SDK 分层：core / refs / content / texts / api
+│   └── parts/               # 各预览板块
+├── webui/                   # 本地数据编辑台（dev-only，不分发）
+│   ├── lib/                 # HTTP 封装 + 数据集元信息 / 路径读写
+│   └── preview-frame.html   # 复用 preview 的实时预览 iframe
+├── scripts/                 # 校验、测试、本地服务器
+│   └── lib/                 # schema 校验器、数据规则、结构检查
 └── README.md / README_EN.md / LICENSE / package.json
 ```
 
@@ -83,21 +99,22 @@
 | 文件 | 改什么 |
 |------|--------|
 | `profile.json` | 昵称、简介、邮箱、所在地、公司、头像 |
+| `site.json` | 品牌 / 产品 / 域名 / 站点联系人 / tagline |
 | `links.json` | GitHub、B站、小红书等链接 |
 | `donate.json` | 支付宝、微信、爱发电等打赏方式 |
-| `projects.json` | 代表作 / 项目 |
-| `card.json` | 交互作者卡文案 / 循环账号 / 邮箱分段 |
+| `projects.json` | 代表作索引；长描述在 `content/projects/*.md` |
+| `card.json` | 交互作者卡文案 / 循环账号 / 邮箱分段（用 `@ref` 引用） |
 | `legal.json` | 隐私政策 / 服务条款结构化文案 |
 | `resources/` | 头像、收款码图片 |
 
 约定：
 
 - key 使用 **英文 snake_case**，展示名放 `display_name`
-- 同一 URL **不要**在多个文件双写
+- 同一 URL **不要**在多个文件双写；用 `@ref` / `link_ref` / `donate_ref` 指向权威处
 - 不要保留 `your-username` 之类占位符；未使用的打赏渠道直接删除或 `enabled: false`
 - 修改后更新对应文件的 `last_updated`
 
-字段细节见 `data/schema.json`。
+字段细节见 `data/schemas/`，交互卡配置见 `components/interactive-card/card.schema.json`。
 
 ### 3. 安装到 Agent / IDE
 
@@ -196,18 +213,21 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 
 ---
 
-## 预览
+## 预览与编辑
 
-交互卡示例页在 `components/interactive-card/interactive-card.html`。在仓库根目录起任意静态服务器：
+本地预览控制台在 `preview/`，数据编辑台在 `webui/`，两者都只用于维护者检查 / 修改 `data/`，**不是输出模板，也不随 skill 分发**。
 
 ```bash
-npx serve .
-# 或
-python -m http.server 8080
-# 打开 http://localhost:8080/components/interactive-card/interactive-card.html
+python scripts/serve.py 8099
+# 预览 http://127.0.0.1:8099/preview/index.html
+# 编辑 http://127.0.0.1:8099/webui/index.html
 ```
 
-页脚、作者档案、README 等不再提供固定预览页；它们按 `specs/` 生成。
+预览包含总览、交互卡、资料档案、页脚、文本、README、数据状态七个面板，可切换中 / EN、深 / 浅。面板从 `data/*.json` 现场读取；SDK 分层在 `preview/lib/`，板块在 `preview/parts/`，两者都是预览专用代码，不要复制到宿主项目。
+
+编辑台按 `manifest.datasets` 加载全部数据集，在预览画布上直接双击文字改内容、单击头像 / 二维码换图，保存直接写回 `data/*.json`；增删条目等结构调整用右上角原始 JSON 抽屉。保存后可调用 `node scripts/validate-data.mjs` 校验。写接口只接受本机来源和 manifest 白名单内的文件，只用于本地维护。详见 `webui/README.md`。
+
+组件自身的示例页仍在 `components/interactive-card/interactive-card.html`。
 
 ---
 

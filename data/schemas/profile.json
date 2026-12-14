@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yancongya/author-info/data/schemas/profile.json",
+  "title": "profile.json",
+  "description": "作者本人事实：昵称、简介、邮箱、所在地、头像与技能。",
+  "type": "object",
+  "required": ["name", "bio", "email", "avatar"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "last_updated": { "type": "string", "description": "YYYY-MM-DD" },
+    "name": { "$ref": "common.json#/$defs/non_empty_string", "description": "显示昵称" },
+    "name_en": { "type": "string", "description": "英文名，可选" },
+    "bio": {
+      "description": "简介；可为字符串（等价 zh）或多语言对象",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "$ref": "common.json#/$defs/i18n_text" }
+      ]
+    },
+    "email": { "type": "string", "description": "联系邮箱" },
+    "location": {
+      "description": "所在地；字符串或多语言对象",
+      "oneOf": [
+        { "type": "string" },
+        { "$ref": "common.json#/$defs/i18n_text" }
+      ]
+    },
+    "company": { "type": ["string", "null"] },
+    "avatar": {
+      "type": "string",
+      "description": "头像路径，相对 skill 根目录，如 data/resources/avatar.webp"
+    },
+    "avatar_fallback": { "type": "string", "description": "备用头像路径，可选" },
+    "skills": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "擅长领域 / 技能标签"
+    },
+    "availability": {
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["open", "limited", "closed"] },
+        "note": {
+          "oneOf": [
+            { "type": "string" },
+            { "$ref": "common.json#/$defs/i18n_text" }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "preferred_contact": { "type": "string", "description": "首选联系方式" }
+  },
+  "additionalProperties": false
+}

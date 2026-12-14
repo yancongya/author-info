@@ -1,17 +1,42 @@
-/* Author Info interactive card — scope: .aic
-   Extracted & re-scoped from image-compression about-me-panel.css.
-   Use with interactive-card.html + interactive-card.js
+/* Author Info interactive card
+   范围：所有选择器都挂在 .aic-root 下，不会污染宿主页面。
+   主题：默认跟随系统（prefers-color-scheme），也可用 .is-dark / .is-light 强制。
+   动效：只过渡 transform / opacity / top 等明确列出的属性，避免 transition: all 带出意外动画。
+   依赖：interactive-card.js（AuthorInfoCard.mount）
+   浏览器：Chrome/Edge 88+、Firefox 78+、Safari 14+（用到 :is()）
 */
+
+/* ---------- 设计 token（共享层） ---------- */
 .aic-root {
   --aic-primary: #6c5ce7;
-  --aic-text-primary: #2d3436;
-  --aic-text-dimmed: #b2bec3;
-  --aic-text-secondary: #636e72;
-  --aic-card-bg: #ffffff;
-  --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
-  --aic-bottom-bg: #2d3436;
+  --aic-success: #2f9e58;
+  --aic-danger: #d1614b;
+  --aic-focus-ring: var(--aic-primary);
+
+  --aic-radius-card: 32px;
+  --aic-radius-card-end: 22px;
+  --aic-radius-bar: 16px;
+  --aic-radius-pill: 36px;
+  --aic-radius-icon: 8px;
+  --aic-radius-qr: 12px;
+
+  --aic-fs-owner: 1.1rem;
+  --aic-fs-email: 1.2rem;
+  --aic-fs-desc: 0.85rem;
+  --aic-fs-teaser: 0.82rem;
+  --aic-fs-label: 0.8rem;
+
+  --aic-duration: 0.5s;
+  --aic-duration-fast: 0.3s;
+  --aic-ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --aic-ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --aic-z-overlay: 9999;
+  --aic-z-qr: 15;
+
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
     "Helvetica Neue", sans-serif;
+  color-scheme: light;
 }
 
 .aic-root *,
@@ -20,114 +45,205 @@
   box-sizing: border-box;
 }
 
-/* Trigger (navbar button) */
-.aic-trigger {
-  width: 32px;
-  height: 32px;
-  object-fit: cover;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  flex-shrink: 0;
-  border: 0;
+/* 视觉隐藏但读屏器可读（复制反馈播报） */
+.aic-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  background: transparent;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-.aic-trigger:hover {
-  transform: scale(1.1);
-  filter: brightness(1.1);
-}
-
-.aic-trigger:active {
-  transform: scale(0.95);
-}
-
-/* Overlay + panel */
-.aic-overlay {
-  position: fixed;
-  inset: 0;
-  background: transparent;
-  z-index: 9999;
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.aic-overlay.is-open {
-  opacity: 1;
-  visibility: visible;
-}
-
-.aic-panel {
-  position: absolute;
-  width: 360px;
-  max-width: calc(100vw - 40px);
-  background: transparent;
-  transform: translateY(-20px) scale(0.95);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: visible;
-}
-
-.aic-overlay.is-open .aic-panel {
-  transform: translateY(0) scale(1);
-}
-
-/* Inline mode host */
-.aic-inline {
-  display: inline-block;
-}
-
-/* Card shell */
-.aic-card {
+/* ---------- 主题 token（浅色为默认，深色走类名或系统偏好） ---------- */
+.aic-root .aic-card {
   --aic-text-primary: #2d3436;
   --aic-text-dimmed: #b2bec3;
   --aic-text-secondary: #636e72;
+  --aic-text-on-bottom: #ffffff;
+  --aic-text-desc: #cccccc;
   --aic-card-bg: #ffffff;
+  --aic-card-border: var(--aic-text-secondary);
   --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
-  --aic-primary: #6c5ce7;
-  /* 扁平横卡：约 1.7:1 */
-  width: 340px;
-  height: 196px;
-  background: var(--aic-card-bg);
-  border-radius: 32px 32px 22px 22px;
-  padding: 3px;
-  position: relative;
-  box-shadow: var(--aic-card-shadow);
-  transition: all 0.5s ease-in-out, background-color 0.3s ease, border-color 0.3s ease,
-    box-shadow 0.3s ease;
-  overflow: hidden;
-  border: 2px solid var(--aic-text-secondary);
-  margin: 0 auto;
-  font-family: inherit;
+  --aic-bottom-bg: #2d3436;
+  --aic-bottom-inset: rgba(0, 0, 0, 0.25);
 }
 
-.aic-card:hover {
-  border-radius: 55px 32px 32px 55px;
+.aic-root.is-dark {
+  color-scheme: dark;
+}
+
+.aic-root.is-light {
+  color-scheme: light;
 }
 
 .aic-root.is-dark .aic-card {
   --aic-text-primary: #e0e0e0;
-  --aic-text-dimmed: #666;
-  --aic-text-secondary: #999;
+  --aic-text-dimmed: #8a8a8a;
+  --aic-text-secondary: #999999;
+  --aic-text-on-bottom: #f0f0f0;
+  --aic-text-desc: #b0b0b0;
   --aic-card-bg: #2a2a2a;
-  --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  --aic-card-border: #999999;
+  --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
   --aic-bottom-bg: #1a1a1a;
-  background: #2a2a2a;
-  border-color: #999;
 }
 
-/* Owner name */
-.aic-owner-name {
+.aic-root.is-light .aic-card {
+  --aic-text-primary: #2d3436;
+  --aic-text-dimmed: #b2bec3;
+  --aic-text-secondary: #636e72;
+  --aic-text-on-bottom: #ffffff;
+  --aic-text-desc: #cccccc;
+  --aic-card-bg: #ffffff;
+  --aic-card-border: var(--aic-text-secondary);
+  --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  --aic-bottom-bg: #2d3436;
+}
+
+/* 未显式指定主题时跟随系统 */
+@media (prefers-color-scheme: dark) {
+  .aic-root:not(.is-light):not(.is-dark) {
+    color-scheme: dark;
+  }
+  .aic-root:not(.is-light):not(.is-dark) .aic-card {
+    --aic-text-primary: #e0e0e0;
+    --aic-text-dimmed: #8a8a8a;
+    --aic-text-secondary: #999999;
+    --aic-text-on-bottom: #f0f0f0;
+    --aic-text-desc: #b0b0b0;
+    --aic-card-bg: #2a2a2a;
+    --aic-card-border: #999999;
+    --aic-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    --aic-bottom-bg: #1a1a1a;
+  }
+}
+
+/* ---------- Trigger（导航栏按钮）----------
+   圆形静帧：静态图，hover 只变亮度，不做缩放位移 */
+.aic-root .aic-trigger {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  transition: filter var(--aic-duration-fast) var(--aic-ease-out),
+    box-shadow var(--aic-duration-fast) var(--aic-ease-out);
+}
+
+.aic-root .aic-trigger:hover {
+  filter: brightness(1.12);
+}
+
+.aic-root .aic-trigger:active {
+  filter: brightness(0.92);
+}
+
+.aic-root .aic-trigger:focus-visible {
+  outline: 2px solid var(--aic-focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------- Overlay + panel（popover） ---------- */
+.aic-root .aic-overlay {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: var(--aic-z-overlay);
+  opacity: 0;
+  visibility: hidden;
+  /* 关闭过渡期间不拦截点击，否则关掉后 300ms 内点不动页面 */
+  pointer-events: none;
+  transition: opacity var(--aic-duration-fast) var(--aic-ease-out),
+    visibility 0s linear var(--aic-duration-fast);
+}
+
+.aic-root .aic-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--aic-duration-fast) var(--aic-ease-out), visibility 0s linear 0s;
+}
+
+.aic-root .aic-panel {
+  position: absolute;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  background: transparent;
+  transform: translateY(-16px) scale(0.96);
+  transition: transform var(--aic-duration-fast) var(--aic-ease-out);
+  overflow: visible;
+}
+
+.aic-root .aic-overlay.is-open .aic-panel {
+  transform: translateY(0) scale(1);
+}
+
+/* Hover popovers keep the trigger exposed and bridge the 10px gap. */
+.aic-root.aic-hover .aic-overlay.is-open { pointer-events: none; }
+.aic-root.aic-hover .aic-overlay.is-open .aic-panel { pointer-events: auto; }
+.aic-root.aic-hover .aic-panel::before {
+  content: "";
+  position: absolute;
+  inset: -10px 0 100%;
+}
+.aic-root.aic-hover .aic-panel.aic-above::before { inset: 100% 0 -10px; }
+
+/* ---------- Inline 模式（类名就挂在 .aic-root 自己身上） ---------- */
+.aic-root.aic-inline {
+  display: inline-block;
+}
+
+/* ---------- 卡片外壳 ---------- */
+.aic-root .aic-card {
+  /* 尺寸 token：宿主可直接改这两个变量换尺寸，不必覆盖 width/height */
+  --aic-card-width: 340px;
+  --aic-card-height: 196px;
+  /* 卡片自身的重排被限制在卡片内，hover 展开时不会带动整页 */
+  contain: layout style;
+  width: var(--aic-card-width);
+  height: var(--aic-card-height);
+  background: var(--aic-card-bg);
+  border-radius: var(--aic-radius-card) var(--aic-radius-card) var(--aic-radius-card-end)
+    var(--aic-radius-card-end);
+  padding: 3px;
+  position: relative;
+  box-shadow: var(--aic-card-shadow);
+  transition: border-radius var(--aic-duration) var(--aic-ease),
+    box-shadow var(--aic-duration-fast) var(--aic-ease-out),
+    background-color var(--aic-duration-fast) var(--aic-ease-out),
+    border-color var(--aic-duration-fast) var(--aic-ease-out);
+  overflow: hidden;
+  border: 2px solid var(--aic-card-border);
+  margin: 0 auto;
+  font-family: inherit;
+}
+
+/* hover 与键盘聚焦走同一套展开态 */
+.aic-root .aic-card:is(:hover, :focus-within) {
+  border-radius: 55px var(--aic-radius-card-end) var(--aic-radius-card-end) 55px;
+}
+
+/* ---------- 名字 ---------- */
+.aic-root .aic-owner-name {
   position: absolute;
   top: 18px;
   right: 20px;
-  font-size: 1.1rem;
+  font-size: var(--aic-fs-owner);
   font-weight: 600;
   color: var(--aic-text-primary);
   opacity: 0;
   transform: translateY(-15px) scale(0.9);
-  transition: opacity 0.3s ease-out, transform 0.3s ease-out, color 0.3s ease;
+  transition: opacity var(--aic-duration-fast) var(--aic-ease-out),
+    transform var(--aic-duration-fast) var(--aic-ease-out), color var(--aic-duration-fast) ease;
   z-index: 5;
   pointer-events: none;
   overflow: hidden;
@@ -135,13 +251,13 @@
   text-align: right;
 }
 
-.aic-card:hover .aic-owner-name {
+.aic-root .aic-card:is(:hover, :focus-within) .aic-owner-name {
   opacity: 1;
   transform: translateY(0) scale(1);
-  transition-delay: 0.4s;
+  transition-delay: 0.35s;
 }
 
-.aic-card:hover .aic-owner-name::after {
+.aic-root .aic-card:is(:hover, :focus-within) .aic-owner-name::after {
   content: "";
   position: absolute;
   top: 0;
@@ -150,27 +266,21 @@
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
   transform: skewX(-25deg);
   left: -110%;
-  animation-name: aic-shimmer;
-  animation-duration: 2s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: 1;
-  animation-delay: 0.9s;
+  animation: aic-shimmer 1.6s ease-in-out 0.6s 1 forwards;
 }
 
 @keyframes aic-shimmer {
   0% {
     left: -110%;
   }
-  40% {
-    left: 110%;
-  }
+  40%,
   100% {
     left: 110%;
   }
 }
 
-/* Profile */
-.aic-profile {
+/* ---------- 头像 ---------- */
+.aic-root .aic-profile {
   position: absolute;
   width: calc(100% - 6px);
   height: calc(100% - 6px);
@@ -179,67 +289,76 @@
   border-radius: 29px;
   z-index: 1;
   overflow: hidden;
-  transition: all 0.5s ease-in-out 0.2s, z-index 0.5s ease-in-out 0.2s;
   background-color: var(--aic-card-bg);
+  /* 明确列出要过渡的布局属性：width/height/top/left 参与形变，
+     z-index / box-shadow 只做状态切换，不再用 transition: all */
+  transition: width var(--aic-duration) var(--aic-ease) 0.15s,
+    height var(--aic-duration) var(--aic-ease) 0.15s, top var(--aic-duration) var(--aic-ease) 0.15s,
+    left var(--aic-duration) var(--aic-ease) 0.15s,
+    border-radius var(--aic-duration) var(--aic-ease) 0.15s,
+    border-width var(--aic-duration) var(--aic-ease) 0.15s,
+    box-shadow var(--aic-duration) var(--aic-ease) 0.15s,
+    z-index 0s linear 0.15s;
 }
 
-.aic-card:hover .aic-profile {
+.aic-root .aic-card:is(:hover, :focus-within) .aic-profile {
   width: 72px;
   height: 72px;
   top: 12px;
   left: 12px;
   border-radius: 50%;
   z-index: 3;
-  border: 5px solid var(--aic-text-secondary);
+  border: 5px solid var(--aic-card-border);
   box-shadow: 0 3px 3px rgba(0, 0, 0, 0.1);
-  transition: all 0.5s ease-in-out, z-index 0.5s ease-in-out 0.1s;
+  transition: width var(--aic-duration) var(--aic-ease), height var(--aic-duration) var(--aic-ease),
+    top var(--aic-duration) var(--aic-ease), left var(--aic-duration) var(--aic-ease),
+    border-radius var(--aic-duration) var(--aic-ease), border-width var(--aic-duration) var(--aic-ease),
+    box-shadow var(--aic-duration) var(--aic-ease), z-index 0s linear 0.35s;
 }
 
-.aic-profile img {
+.aic-root .aic-profile img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transform-origin: center center;
-  transition: all 0.5s ease-in-out 0s;
   transform: scale(1);
+  transition: transform var(--aic-duration) var(--aic-ease);
 }
 
-.aic-card:hover .aic-profile img {
-  transform: scale(1.25);
-  transition: all 0.5s ease-in-out 0.5s;
+.aic-root .aic-card:is(:hover, :focus-within) .aic-profile img {
+  transform: scale(1.18);
+  transition-delay: 0.4s;
 }
 
-/* Bottom panel — 默认态固定 56px 底栏；展开态用 top/height，子层各自占位不重叠 */
-.aic-bottom {
+/* ---------- 底栏 ----------
+   关键修复：原来收起态 top:auto / 展开态 height:auto，
+   而 auto 不可插值，导致这段「0.5s 形变」其实是硬跳。
+   现在两态都用显式 top + bottom:3px，高度由两者推导，transition 只作用 top。 */
+.aic-root .aic-bottom {
   position: absolute;
   bottom: 3px;
   left: 3px;
   right: 3px;
-  background: var(--aic-bottom-bg, #2d3436);
-  top: auto;
-  height: 56px;
-  border-radius: 16px;
-  z-index: 2;
-  box-shadow: rgba(0, 0, 0, 0.25) 0 5px 5px 0 inset;
-  overflow: hidden;
-  transition: height 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0s,
-    top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0s,
-    border-radius 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0s, background-color 0.3s ease;
-}
-
-.aic-card:hover .aic-bottom {
-  top: 30%;
+  top: calc(100% - 59px);
   height: auto;
-  bottom: 3px;
-  border-radius: 36px 20px 20px 36px;
-  transition: top 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
-    height 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s,
-    border-radius 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) 0.2s;
+  background: var(--aic-bottom-bg);
+  border-radius: var(--aic-radius-bar);
+  z-index: 2;
+  box-shadow: var(--aic-bottom-inset) 0 5px 5px 0 inset;
+  overflow: hidden;
+  transition: top var(--aic-duration) var(--aic-ease),
+    border-radius var(--aic-duration) var(--aic-ease),
+    background-color var(--aic-duration-fast) ease;
 }
 
-/* 内容区：默认藏在底栏内；展开后只用 padding-top 腾出头像位，不用依赖父级 padding */
-.aic-content {
+.aic-root .aic-card:is(:hover, :focus-within) .aic-bottom {
+  top: 30%;
+  border-radius: var(--aic-radius-pill) 20px 20px var(--aic-radius-pill);
+}
+
+/* ---------- 内容区 ---------- */
+.aic-root .aic-content {
   position: absolute;
   left: 1.25rem;
   right: 1.25rem;
@@ -255,35 +374,37 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0;
-  transition: opacity 0.28s ease 0.25s, transform 0.28s ease 0.25s, visibility 0.28s ease 0.25s,
-    padding-top 0.35s ease 0.2s;
+  transition: opacity 0.28s ease 0.2s, transform 0.28s ease 0.2s,
+    visibility 0.28s ease 0.2s, padding-top 0.35s ease 0.15s;
   user-select: none;
   z-index: 1;
 }
 
-.aic-card:hover .aic-content {
+.aic-root .aic-card:is(:hover, :focus-within) .aic-content {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: translateY(0);
   justify-content: flex-start;
   padding-top: 40px;
-  transition-delay: 0.2s;
+  transition-delay: 0.15s;
 }
 
-/* 默认态摘要：只在收起时显示，给右侧四个图标留出空间，避免文字压在图标上 */
-.aic-teaser {
+/* ---------- 收起态摘要 ---------- */
+.aic-root .aic-teaser {
   position: absolute;
   left: 14px;
-  right: 208px;
+  right: auto;
+  /* 给右侧图标行留出净空，同时允许在窄卡上省略号截断 */
+  max-width: calc(100% - 28px - 172px);
   top: 50%;
   transform: translateY(-50%);
   display: block;
   min-width: 0;
   height: 1.3em;
-  color: #f0f0f0;
+  color: var(--aic-text-on-bottom);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: var(--aic-fs-teaser);
   letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -292,33 +413,33 @@
   pointer-events: none;
   opacity: 1;
   z-index: 3;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.18s ease, visibility 0s linear 0s;
 }
 
-.aic-card:hover .aic-teaser {
+.aic-root .aic-card:is(:hover, :focus-within) .aic-teaser {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.15s ease, visibility 0s linear 0.15s;
 }
 
-/* Email segments */
-.aic-email-wrap {
+/* ---------- 邮箱分段 ---------- */
+.aic-root .aic-email-wrap {
   width: 100%;
   display: flex;
   justify-content: center;
 }
 
-.aic-email {
-  font-size: 1.2rem;
+.aic-root .aic-email {
+  font-size: var(--aic-fs-email);
   white-space: nowrap;
   letter-spacing: 0.08em;
   display: inline-flex;
   justify-content: center;
   align-items: baseline;
-  color: #ffffff;
+  color: var(--aic-text-on-bottom);
 }
 
-.aic-email-text {
+.aic-root .aic-email-text {
   display: inline-flex;
   position: relative;
   vertical-align: baseline;
@@ -326,25 +447,26 @@
   align-items: baseline;
 }
 
-.aic-seg {
+.aic-root .aic-seg {
   display: inline;
   vertical-align: baseline;
-  transition: color 0.3s ease-in-out, opacity 0.3s ease-in-out;
+  transition: color var(--aic-duration-fast) ease-in-out,
+    opacity var(--aic-duration-fast) ease-in-out;
   font-weight: 500;
   line-height: 1;
 }
 
-.aic-seg.is-highlight {
+.aic-root .aic-seg.is-highlight {
   color: var(--aic-primary);
   opacity: 1;
 }
 
-.aic-seg.is-dimmed {
+.aic-root .aic-seg.is-dimmed {
   color: var(--aic-text-dimmed);
   opacity: 0.6;
 }
 
-.aic-seg-domain-user {
+.aic-root .aic-seg-domain-user {
   display: inline-block;
   position: relative;
   vertical-align: bottom;
@@ -352,14 +474,14 @@
   overflow: hidden;
 }
 
-.aic-seg-domain-user::before {
+.aic-root .aic-seg-domain-user::before {
   content: attr(data-sizer);
   display: block;
   visibility: hidden;
   white-space: nowrap;
 }
 
-.aic-scroll-wrap {
+.aic-root .aic-scroll-wrap {
   position: absolute;
   top: 0;
   left: 0;
@@ -369,82 +491,94 @@
   transform: translateY(0);
 }
 
-.aic-seg-domain-user.is-scroll-up .aic-scroll-wrap {
+.aic-root .aic-seg-domain-user.is-scroll-up .aic-scroll-wrap {
   transform: translateY(-1.2em);
 }
 
-.aic-scroll-item {
+.aic-root .aic-scroll-item {
   display: block;
   height: 1.2em;
   line-height: 1.2em;
 }
 
-.aic-underline {
+.aic-root .aic-underline {
   position: absolute;
   bottom: -4px;
   height: 2px;
   background-color: var(--aic-primary);
   transform: scaleX(0);
   transform-origin: center;
-  transition: transform 0.3s ease-in-out;
+  transition: transform var(--aic-duration-fast) ease-in-out;
   left: 0;
   width: 0;
 }
 
-.aic-underline.is-visible {
+.aic-root .aic-underline.is-visible {
   transform: scaleX(1);
 }
 
-.aic-hover-label {
+/* ---------- 图标悬浮标签 ---------- */
+.aic-root .aic-hover-label {
+  visibility: hidden;
   position: absolute;
   top: 100%;
   margin-top: 6px;
   transform: translateX(-50%);
-  font-size: 0.8rem;
-  color: #ffffff;
+  font-size: var(--aic-fs-label);
+  color: var(--aic-text-on-bottom);
   opacity: 0;
-  transition: opacity 0.3s ease-in-out, left 0.2s ease-out, color 0.3s ease;
+  transition: opacity var(--aic-duration-fast) ease-in-out, left 0.2s ease-out,
+    color var(--aic-duration-fast) ease;
   white-space: nowrap;
   pointer-events: none;
   z-index: 10;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
-.aic-hover-label.is-active {
+.aic-root .aic-hover-label.is-active {
+  visibility: visible;
   opacity: 1;
 }
 
-.aic-hover-label.is-copied {
-  color: #4caf50 !important;
-  font-weight: 600;
-  text-shadow: 0 1px 3px rgba(76, 175, 80, 0.3);
+.aic-root .aic-content.has-icon-label .aic-desc {
+  visibility: hidden;
 }
 
-.aic-desc {
-  font-size: 0.85rem;
-  color: #cccccc;
+.aic-root .aic-hover-label.is-copied {
+  color: var(--aic-success);
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(47, 158, 88, 0.3);
+}
+
+.aic-root .aic-hover-label.is-failed {
+  color: var(--aic-danger);
+  font-weight: 600;
+}
+
+/* ---------- 简介 ---------- */
+.aic-root .aic-desc {
+  font-size: var(--aic-fs-desc);
+  color: var(--aic-text-desc);
   line-height: 1.4;
   text-align: center;
   margin-top: 0.65rem;
   margin-bottom: 0;
   padding-left: 0.5rem;
   padding-right: 0.5rem;
-  transition: color 0.3s ease;
+  transition: color var(--aic-duration-fast) ease;
   max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
-.aic-root.is-dark .aic-desc {
-  color: #b0b0b0;
-}
-
-.aic-icons {
+/* ---------- 图标行 ---------- */
+.aic-root .aic-icons {
   display: flex;
   justify-content: center;
   gap: 1.5rem;
   width: 100%;
 }
 
-.aic-bottom-bar {
+.aic-root .aic-bottom-bar {
   position: absolute;
   bottom: 0.35rem;
   left: 0.85rem;
@@ -453,97 +587,132 @@
   align-items: center;
   justify-content: flex-end;
   z-index: 4;
-  transition: bottom 0.3s ease-in-out 0.2s, justify-content 0.3s ease;
+  transition: bottom var(--aic-duration-fast) ease-in-out 0.15s,
+    justify-content var(--aic-duration-fast) ease;
 }
 
-.aic-card:hover .aic-bottom-bar {
+.aic-root .aic-card:is(:hover, :focus-within) .aic-bottom-bar {
   bottom: 0.45rem;
   justify-content: center;
 }
 
-.aic-icon {
+/* 图标用 <button> 承载：可聚焦、可回车触发、能吃 :focus-visible */
+.aic-root .aic-icon {
   width: 30px;
   height: 30px;
-  transition: transform 0.3s ease;
-  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
   border: 0;
   padding: 0;
+  margin: 0;
   background: transparent;
+  border-radius: var(--aic-radius-icon);
+  cursor: pointer;
+  line-height: 0;
+  transition: transform var(--aic-duration-fast) var(--aic-ease-out);
 }
 
-.aic-icon:hover {
-  transform: scale(2) translateY(-5px);
+.aic-root .aic-icon-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
 }
 
-.aic-qr {
+/* 资源彻底缺失时隐藏图片本身，按钮仍可聚焦、仍可复制文本 */
+.aic-root .aic-icon-img.is-missing {
+  visibility: hidden;
+}
+
+/* 原来是 scale(2)，30px 会被放大到 60px 并被卡片 overflow 裁掉 */
+.aic-root .aic-icon:is(:hover, :focus-visible) {
+  transform: scale(1.4) translateY(-4px);
+}
+
+.aic-root .aic-icon:focus-visible {
+  outline: 2px solid var(--aic-focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------- 微信二维码 ---------- */
+.aic-root .aic-qr {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.8);
   width: 120px;
   height: 120px;
-  border-radius: 12px;
+  border-radius: var(--aic-radius-qr);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
   opacity: 0;
   pointer-events: none;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 15;
+  transition: opacity var(--aic-duration-fast) var(--aic-ease-out),
+    transform var(--aic-duration-fast) var(--aic-ease-out);
+  z-index: var(--aic-z-qr);
   background: white;
   padding: 8px;
   object-fit: contain;
 }
 
-.aic-qr.is-visible {
+.aic-root .aic-qr.is-visible {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
   pointer-events: auto;
+  cursor: pointer;
 }
 
+/* ---------- 自适应 ---------- */
 @media (max-width: 480px) {
-  .aic-email-text {
+  .aic-root .aic-email {
+    font-size: 1rem;
+  }
+
+  .aic-root .aic-email-text {
     font-size: 16px;
   }
 
-  .aic-card {
-    width: min(340px, calc(100vw - 32px));
-    height: 188px;
+  .aic-root .aic-card {
+    --aic-card-width: min(340px, calc(100vw - 32px));
+    --aic-card-height: 188px;
   }
 
-  .aic-panel {
+  .aic-root .aic-panel {
     width: min(360px, calc(100vw - 24px));
   }
 
-  .aic-icon {
+  .aic-root .aic-icon {
     width: 28px;
     height: 28px;
   }
 
-  .aic-icons {
+  .aic-root .aic-icons {
     gap: 12px;
   }
 
-  .aic-icon:hover {
+  .aic-root .aic-icon:is(:hover, :focus-visible) {
     transform: scale(1.35) translateY(-2px);
   }
 
-  .aic-qr {
+  .aic-root .aic-qr {
     width: 100px;
     height: 100px;
   }
 
-  .aic-desc {
+  .aic-root .aic-desc {
     font-size: 0.8rem;
     margin-top: 1rem;
     line-height: 1.35;
   }
 
-  .aic-owner-name {
+  .aic-root .aic-owner-name {
     font-size: 0.95rem;
     top: 10px;
     right: 12px;
   }
 
-  .aic-card:hover .aic-profile {
+  .aic-root .aic-card:is(:hover, :focus-within) .aic-profile {
     width: 56px;
     height: 56px;
     top: 10px;
@@ -551,36 +720,510 @@
     border-width: 4px;
   }
 
-  .aic-card:hover .aic-bottom {
+  .aic-root .aic-card:is(:hover, :focus-within) .aic-bottom {
     top: 34%;
-    height: auto;
   }
 
-  .aic-card:hover .aic-content {
+  .aic-root .aic-card:is(:hover, :focus-within) .aic-content {
     padding-top: 34px;
   }
 
-  .aic-teaser {
-    font-size: 0.75rem;
+  .aic-root .aic-teaser {
+    font-size: 0.72rem;
     left: 12px;
-    right: 164px;
-  }
-
-  .aic-email {
-    font-size: 1rem;
+    max-width: calc(100% - 24px - 150px);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .aic-overlay,
-  .aic-panel,
-  .aic-card,
-  .aic-profile,
-  .aic-bottom,
-  .aic-content,
-  .aic-seg,
-  .aic-underline,
-  .aic-icon {
-    transition: none !important;
+@media (max-width: 360px) {
+  .aic-root .aic-icons {
+    gap: 8px;
   }
+
+  .aic-root .aic-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .aic-root .aic-teaser {
+    font-size: 0.68rem;
+    max-width: calc(100% - 20px - 130px);
+  }
+}
+
+/* 触屏：没有 hover，靠 :focus-within 展开；图标不再做大幅放大 */
+@media (hover: none) {
+  .aic-root .aic-icon:is(:hover, :focus-visible) {
+    transform: none;
+  }
+
+  .aic-root .aic-icon:active {
+    transform: scale(1.15);
+  }
+}
+
+/* ---------- 减弱动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .aic-root .aic-overlay,
+  .aic-root .aic-panel,
+  .aic-root .aic-card,
+  .aic-root .aic-profile,
+  .aic-root .aic-profile img,
+  .aic-root .aic-bottom,
+  .aic-root .aic-content,
+  .aic-root .aic-seg,
+  .aic-root .aic-underline,
+  .aic-root .aic-icon,
+  .aic-root .aic-trigger,
+  .aic-root .aic-qr,
+  .aic-root .aic-owner-name,
+  .aic-root .aic-teaser,
+  .aic-root .aic-scroll-wrap,
+  .aic-root .aic-hover-label,
+  .aic-root .aic-desc,
+  .aic-root .aic-bottom-bar {
+    transition: none !important;
+    animation: none !important;
+    transition-delay: 0s !important;
+  }
+
+  .aic-root .aic-icon:is(:hover, :focus-visible),
+  .aic-root .aic-trigger:hover,
+  .aic-root .aic-trigger:active {
+    transform: none !important;
+  }
+
+  .aic-root .aic-card:is(:hover, :focus-within) .aic-owner-name::after {
+    animation: none !important;
+    display: none;
+  }
+}
+
+/* Original card: keep the address in the expanded panel only. */
+.aic-root:not([data-skin]) .aic-teaser {
+  display: none;
+}
+.aic-root:not([data-skin]) .aic-card {
+  border-color: color-mix(in srgb, var(--aic-card-border) 58%, var(--aic-card-bg));
+  box-shadow: inset 0 1px 0 #ffffff24, 0 12px 28px -10px #0007;
+}
+.aic-root:not([data-skin]) .aic-bottom {
+  background: linear-gradient(160deg, #ffffff0d, transparent 65%), var(--aic-bottom-bg);
+  box-shadow: inset 0 0 0 1px #ffffff14, inset 0 1px 0 #ffffff0c, 0 -4px 16px #0002;
+}
+.aic-root:not([data-skin]) .aic-card:not(:hover):not(:focus-within) .aic-bottom-bar {
+  bottom: 13px;
+  justify-content: center;
+}
+.aic-root:not([data-skin]) .aic-icon {
+  border-radius: 50%;
+  background: #ffffff0d;
+  box-shadow: 0 0 0 1px #ffffff1c, 0 2px 5px #0002;
+}
+.aic-root:not([data-skin]) .aic-card:is(:hover,:focus-within) .aic-content {
+  padding-top: 30px;
+}
+.aic-root:not([data-skin]) .aic-desc {
+  margin-top: 4px;
+}
+/* Decorative moulding never catches the pointer or enters the tab order. */
+.aic-root .aic-plate {display:none}
+/* Give shrink-to-fit modal hosts a definite intrinsic width before capping it. */
+.aic-root[data-skin].aic-inline {
+  width:min(320px,calc(100vw - 40px),calc(75vh - 32px));
+  max-width:100%;
+  vertical-align:middle;
+}
+.aic-root[data-skin] .aic-panel {transform:none}
+.aic-root[data-skin].aic-root-popover .aic-panel {
+  width:min(222px,calc(100vw - 38px),var(--sd-available,222px));
+}
+.aic-root[data-skin] .aic-card .aic-hover-label {
+  left:50% !important;
+  font-size:clamp(11px,4.25cqw,14px);
+  line-height:1.4;
+  margin-top:2.4cqw;
+}
+.aic-root[data-skin=sd] .aic-card .aic-desc {margin-top:2.4cqw}
+.aic-root[data-skin] .aic-card .aic-underline {height:2px;bottom:-3px}
+.aic-root[data-skin] .aic-card-host,
+.aic-root[data-skin].aic-inline {filter:drop-shadow(0 9px 7px #0004)}
+/* SD card: shell, label and printed artwork are separate from the animated image. */
+.aic-root[data-skin=sd] .aic-card {
+  --aic-primary:#ff5449;
+  --aic-text-on-bottom:#faf5e9;
+  --aic-text-desc:#cecac3;
+  --aic-text-dimmed:#aaa69f;
+  --aic-focus-ring:#ff5449;
+  --sd-top:12%;
+  --sd-base:88%;
+  width:min(100%,320px,calc(100vw - 38px),var(--sd-available,calc(75vh - 32px)));
+  height:auto;aspect-ratio:3/4;container-type:inline-size;
+  border:0;
+  border-radius:13px 0 9px 9px;
+  clip-path:polygon(0 0,83% 0,100% 13%,100% 31%,98% 31%,98% 37%,100% 37%,100% 100%,75% 100%,75% 97%,25% 97%,25% 100%,0 100%,0 45%,2.8% 45%,2.8% 37%,0.3% 37%,0.3% 27%,2.8% 27%,2.8% 24%,0 24%);
+  background:
+    linear-gradient(45deg,transparent 49%,#777 50%,#171717 53%) right top/17% 13% no-repeat,
+    linear-gradient(#777,#252525 12%,#494949 90%,#111) left 30%/6% 10% no-repeat,
+    radial-gradient(ellipse 75% 65% at 50% 100%,#141414 79%,#414141 84%,#101010 92%,#242424 97%) center bottom/51% 11% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.27' d='M0 0h140v140H0z'/%3E%3C/svg%3E"),
+    linear-gradient(130deg,#383838,#1c1c1e 66%,#313132);
+  box-shadow:inset 1px 2px 1px #ffffff45,inset 0 -4px 1px #101010,inset 0 0 0 5px #151515,inset 0 0 0 6px #ffffff22;
+}
+.aic-root[data-skin=sd] .aic-card::before {
+  content:"";position:absolute;inset:var(--sd-top) 8% 12%;
+  background:#101011;border-radius:11px;
+  box-shadow:0 0 0 3px #101010,0 2px 1px 3px #ffffff30,0 -2px 4px 3px #0008;
+}
+.aic-root[data-skin=sd] .aic-card::after {
+  content:"LOCK ▸";position:absolute;top:24%;left:4%;writing-mode:vertical-rl;
+  font:700 2.8cqw/1 Arial,sans-serif;color:#ccc;letter-spacing:1px;
+}
+.aic-root[data-skin=sd] .aic-card .aic-profile {
+  top:var(--sd-top);left:8%;width:84%;height:58%;
+  border:0;border-radius:10px 10px 0 0;box-shadow:none;
+  background:radial-gradient(circle,#0004 .65px,transparent .95px) 0 0/3px 3px,
+    radial-gradient(circle var(--sd-radius,30cqw) at 50% calc(100% - var(--sd-center,17cqw)),#8f8c83 0 96%,#1e1b19 97% 99%,transparent 100%),
+    linear-gradient(135deg,#161617 35%,transparent 35% 65%,#19191a 65%),
+    conic-gradient(#262628 25%,#363638 0 50%,#262628 0 75%,#363638 0) 0 0/32px 32px;
+}
+.aic-root[data-skin=sd] .aic-profile::before {
+  content:"✦";position:absolute;inset:0 0 auto;height:13cqw;
+  background:linear-gradient(105deg,#b81312,#ff3024 46%,#ce1614);color:#fff5df;text-align:center;font:7cqw/1.45 Georgia,serif;
+  clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%);
+}
+.aic-root[data-skin=sd] .aic-card .aic-profile img {
+  position:relative;object-fit:contain;transform:translateY(7%) scale(.88);
+}
+.aic-root[data-skin=sd] .aic-profile::after {
+  content:"";position:absolute;bottom:3cqw;right:5%;width:14%;height:9cqw;
+  border:2px solid #faf7ee;
+  background:repeating-linear-gradient(90deg,#111 0 1px,#fff 1px 3px,#111 3px 6px,#fff 6px 7px,#111 7px 9px,#fff 9px 13px);
+}
+.aic-root[data-skin=sd] .aic-card .aic-owner-name {
+  top:70%;left:8%;right:auto;width:84%;max-width:none;height:18%;
+  display:grid;place-items:center;text-align:center;
+  color:#f03530;font:italic 900 16cqw/.95 Georgia,serif;letter-spacing:-.8cqw;
+  opacity:1;transform:none;text-shadow:0 1px #040404;
+}
+.aic-root[data-skin=sd] .aic-card .aic-owner-name::after {display:none}
+.aic-root[data-skin=sd] .aic-card .aic-bottom {
+  left:8%;right:8%;top:var(--sd-base);bottom:12%;
+  border-radius:0 0 10px 10px;background:#101011;box-shadow:none;
+}
+.aic-root[data-skin=sd] .aic-teaser {display:none}
+.aic-root[data-skin=sd] .aic-card:is(:hover,:focus-within) .aic-profile {
+  height:37%;z-index:1;
+}
+.aic-root[data-skin=sd] .aic-card:is(:hover,:focus-within) .aic-profile img {
+  transform:translateY(6%) scale(.92);
+}
+.aic-root[data-skin=sd] .aic-card:is(:hover,:focus-within) .aic-owner-name {
+  top:49%;height:9%;font-size:9cqw;
+}
+.aic-root[data-skin=sd] .aic-card:is(:hover,:focus-within) .aic-bottom {top:58%}
+.aic-root[data-skin=sd] .aic-card .aic-content {
+  left:4px;right:4px;gap:3px;padding-top:4px;bottom:41px;
+}
+.aic-root[data-skin=sd] .aic-card .aic-email {font-size:5.65cqw;letter-spacing:.03em}
+.aic-root[data-skin=sd] .aic-card .aic-desc {margin:1cqw 0 0;font-size:4.25cqw}
+.aic-root[data-skin=sd] .aic-card .aic-bottom-bar {bottom:3cqw}
+.aic-root[data-skin=sd] .aic-icons {gap:6cqw}
+.aic-root[data-skin] .aic-icon:nth-child(3) {background:#eee;border-radius:50%}
+.aic-root[data-skin=sd] .aic-icon:is(:hover,:focus-visible) {transform:translateY(-2px)}
+@media (prefers-reduced-motion:no-preference) {
+  .aic-root[data-skin=sd] .aic-card .aic-owner-name {
+    transition:top .45s var(--aic-ease),height .45s var(--aic-ease),font-size .45s var(--aic-ease);
+  }
+  .aic-root[data-skin=sd] .aic-card .aic-profile {transition:height .45s var(--aic-ease)}
+}
+.aic-root[data-skin=sd] .aic-plate {
+  display:block;position:absolute;inset:0;pointer-events:none;z-index:6;
+  background:
+    linear-gradient(45deg,transparent 48%,#101010 49% 51%,#fff3 52%,transparent 54%) right 4% top 1.8%/15% 11.25% no-repeat,
+    repeating-linear-gradient(#0009 0 1px,#fff3 1px 2px,transparent 2px 4px) left 1% top 30%/2.6% 9% no-repeat;
+}
+.aic-root[data-skin=sd] .aic-serial {
+  position:absolute;left:8%;top:5%;color:#c7c6bf;
+  font:700 2.8cqw/1.2 Consolas,monospace;letter-spacing:.4cqw;
+  text-shadow:0 1px 1px #000;
+}
+.aic-root[data-skin=sd] .aic-serial::after {
+  content:"";display:inline-block;width:11cqw;height:2.6cqw;margin-left:25cqw;
+  background:repeating-linear-gradient(115deg,#aaa 0 1cqw,transparent 1cqw 1.7cqw);
+}
+.aic-root[data-skin=sd] .aic-grip {
+  position:absolute;bottom:2%;left:25%;width:50%;height:8%;
+  border:1px solid #111;border-radius:1cqw 1cqw 0 0;
+  box-shadow:0 1px 1px #fff3,inset 0 1px 2px #000;
+  background:repeating-linear-gradient(90deg,#0005 0 1px,#fff1 1px 2px,transparent 2px 4px) center 30%/68% 30% no-repeat;
+}
+.aic-root[data-skin=sd] .aic-plate::before {
+  content:"";position:absolute;inset:12% 8%;border-radius:10px;
+  background:linear-gradient(118deg,#fff1,transparent 25% 54%,#ffffff09 62%,transparent 75%);
+  box-shadow:inset 0 1px 1px #fffa,inset 0 -2px 2px #0009;
+}
+.aic-root[data-skin=sd] .aic-owner-name::before {
+  content:"✦";position:absolute;left:10%;font:4cqw Georgia;color:#ef3529;
+}
+.aic-root[data-skin=sd] .aic-card .aic-owner-name::after {
+  content:"✦";display:block;position:absolute;right:10%;left:auto;width:auto;
+  top:auto;height:auto;font:4cqw Georgia;color:#ef3529;background:none;animation:none;transform:none;
+}
+.aic-root[data-skin=sd] .aic-card .aic-icon {width:10.5cqw;height:10.5cqw}
+.aic-root[data-skin=sd] .aic-icon-img {max-width:100%;max-height:100%}
+.aic-root[data-skin] .aic-card .aic-email-text {font-size:5.65cqw}
+.aic-root[data-skin=sd] .aic-card .aic-content {bottom:14cqw}
+@media (prefers-reduced-motion:no-preference) {
+  .aic-root[data-skin=sd].aic-inline .aic-card,
+  .aic-root[data-skin=sd] .is-open .aic-card {
+    animation:aic-insert .48s cubic-bezier(.2,.75,.3,1) both;
+  }
+  .aic-root[data-skin=sd] .aic-above {--sd-from:12%}
+  .aic-root[data-skin=sd].aic-inline .aic-plate::after,
+  .aic-root[data-skin=sd] .is-open .aic-plate::after {
+    content:"";position:absolute;inset:12% 8%;border-radius:10px;
+    background:linear-gradient(115deg,transparent 36%,#fff3 49%,transparent 62%) 0 0/320% 100%;
+    animation:aic-glint .68s .12s ease-out both;
+  }
+}
+@keyframes aic-insert {
+  from {opacity:0;transform:translateY(var(--sd-from,-12%)) rotate(-3deg) scale(.94)}
+  72% {opacity:1;transform:translateY(1%) rotate(.45deg) scale(1.005)}
+  to {opacity:1;transform:none}
+}
+@keyframes aic-glint {
+  from {background-position:100% 0}
+  to {background-position:0 0}
+}
+/* Acid collectible: a fixed-ratio illustrated frame and an independent text panel. */
+.aic-root[data-skin=acid] .aic-card {
+  --aic-primary:#a20065;
+  --aic-text-on-bottom:#251775;
+  --aic-text-desc:#382690;
+  --aic-text-dimmed:#493589;
+  --aic-focus-ring:#6417ac;
+  container-type:inline-size;
+  width:min(100%,320px,calc(100vw - 38px),var(--sd-available,calc(75vh - 32px)));
+  height:auto;aspect-ratio:3/4;
+  padding:0;border:0;border-radius:6%;
+  color:#302091;
+  background:radial-gradient(ellipse at 93% 8%,#a8f9ed,transparent 46%),
+    radial-gradient(ellipse at 8% 86%,#ffda91,transparent 49%),
+    linear-gradient(125deg,#ff94db,#e6c4ff 46%,#ffb5d4 70%,#a2eaff);
+  box-shadow:inset 0 0 0 8px #fff8;
+}
+.aic-root[data-skin=acid] .aic-card .aic-owner-name {
+  top:3.3%;left:6%;right:auto;opacity:1;transform:rotate(-4deg);
+  color:#fffd69;font:italic 1000 12cqw/1.18 "Arial Black",Arial,sans-serif;
+  letter-spacing:-.8cqw;overflow:visible;
+  -webkit-text-stroke:1.15cqw #302091;paint-order:stroke fill;
+  text-shadow:0 .9cqw #302091;
+}
+.aic-root[data-skin=acid] .aic-card .aic-owner-name::after {display:none}
+.aic-root[data-skin=acid] .aic-card::before {
+  content:"HP  1000   ✦";position:absolute;top:6%;right:6%;
+  padding:1cqw 2.5cqw;border:1.5px solid;border-radius:50%;
+  transform:rotate(6deg);font:900 3.6cqw/1.4 monospace;color:#302091;
+}
+.aic-root[data-skin=acid] .aic-card .aic-profile {
+  left:3%;top:15%;width:94%;height:auto;aspect-ratio:3/2;
+  border:none;border-radius:0;box-shadow:none;
+  background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20300%20200'%3E%3Cpath%20d%3D'M12%2012%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q11.5%20-11%2023%200%20q10%20-10%206%208%20q10%2010%200%2020%20q10%2010%200%2020%20q10%2010%200%2020%20q10%2010%200%2020%20q10%2010%200%2020%20q10%2010%200%2020%20q10%2010%200%2020%20q10%2010%200%2020%20q4%2014%20-8%208%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-11.5%2011%20-23%200%20q-10%208%20-6%20-8%20q-9%20-10%200%20-20%20q-9%20-10%200%20-20%20q-9%20-10%200%20-20%20q-9%20-10%200%20-20%20q-9%20-10%200%20-20%20q-9%20-10%200%20-20%20q-9%20-10%200%20-20%20q-9%20-10%200%20-20%20q-5%20-14%208%20-8Z'%20fill%3D'white'%20stroke%3D'%23302091'%20stroke-width%3D'2.2'%2F%3E%3Csvg%20x%3D%2220%22%20y%3D%2221%22%20width%3D%22260%22%20height%3D%22158%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20224%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23281563%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23755ad7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff91b3%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%22.6%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fef792%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fe6ba3%22%2F%3E%3C%2FlinearGradient%3E%3Cpath%20id%3D%22t%22%20d%3D%22M0%20-13Q2%20-2%2011%200Q2%202%200%2013Q-2%202%20-11%200Q-2%20-2%200%20-13Z%22%20fill%3D%22%23ffef79%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fdefs%3E%3Crect%20width%3D%22320%22%20height%3D%22224%22%20fill%3D%22url%28%23s%29%22%2F%3E%3Cpath%20fill%3D%22%2355e3ff%22%20opacity%3D%22.32%22%20d%3D%22M0%20190Q50%20100%20170%20104T320%2020V224H0Z%22%2F%3E%3Cg%20fill%3D%22white%22%3E%3Ccircle%20cx%3D'0'%20cy%3D'0'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'83'%20cy%3D'17'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'166'%20cy%3D'68'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'249'%20cy%3D'153'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'17'%20cy%3D'57'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'100'%20cy%3D'210'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'183'%20cy%3D'182'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'266'%20cy%3D'188'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'34'%20cy%3D'13'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'117'%20cy%3D'87'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'200'%20cy%3D'195'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'283'%20cy%3D'122'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'51'%20cy%3D'83'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'134'%20cy%3D'78'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'217'%20cy%3D'107'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'300'%20cy%3D'170'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'68'%20cy%3D'52'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'151'%20cy%3D'183'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'234'%20cy%3D'133'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'2'%20cy%3D'117'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'85'%20cy%3D'135'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'168'%20cy%3D'187'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'251'%20cy%3D'58'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'19'%20cy%3D'178'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'102'%20cy%3D'117'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'185'%20cy%3D'90'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'268'%20cy%3D'97'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'36'%20cy%3D'138'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'119'%20cy%3D'213'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'202'%20cy%3D'107'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'285'%20cy%3D'35'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'53'%20cy%3D'212'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'136'%20cy%3D'208'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'219'%20cy%3D'23'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'302'%20cy%3D'87'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'70'%20cy%3D'185'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'153'%20cy%3D'102'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'236'%20cy%3D'53'%20r%3D'1.05'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2857%2060%29%20rotate%28-28%29%22%20stroke%3D%22%2324145a%22%20stroke-width%3D%222%22%3E%3Ccircle%20r%3D%2232%22%20fill%3D%22url%28%23p%29%22%2F%3E%3Cpath%20d%3D%22M-30%20-11C-109%200%20-5%2023%2048%206Q66%20-2%2030%20-11Q70%203%200%204Q-65%204%20-30%20-11Z%22%20fill%3D%22%238bffff%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22284%22%20cy%3D%2219%22%20r%3D%2223%22%20fill%3D%22%2373e9de%22%20stroke%3D%22%23221a67%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M-5%20142Q26%20117%2047%20162Q80%20149%2099%20195H218Q230%20139%20267%20156Q283%20114%20330%20139V230H-5Z%22%20fill%3D%22%23e897ff%22%20stroke%3D%22%2340307d%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M-6%20191Q27%20149%2067%20190Q103%20176%20125%20215H185Q221%20166%20261%20192Q294%20170%20330%20180V235H-6Z%22%20fill%3D%22url%28%23p%29%22%20stroke%3D%22%23432784%22%20stroke-width%3D%223%22%2F%3E%3Cuse%20href%3D%22%23t%22%20x%3D%2295%22%20y%3D%22114%22%2F%3E%3Cuse%20href%3D%22%23t%22%20x%3D%22245%22%20y%3D%2256%22%2F%3E%3Cuse%20href%3D%22%23t%22%20x%3D%22284%22%20y%3D%22123%22%2F%3E%3Cuse%20href%3D%22%23t%22%20x%3D%2232%22%20y%3D%22164%22%2F%3E%3C%2Fsvg%3E%3Crect%20x%3D%2220%22%20y%3D%2221%22%20width%3D%22260%22%20height%3D%22158%22%20stroke%3D%22%23302091%22%20stroke-width%3D%222%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  transform:rotate(-1deg);
+}
+.aic-root[data-skin=acid] .aic-card .aic-profile img {
+  object-fit:contain;transform:scale(.83) rotate(5deg);
+}
+.aic-root[data-skin=acid] .aic-card:is(:hover,:focus-within) .aic-profile {
+  transform:translateY(-5%) rotate(1deg) scale(.86);
+}
+.aic-root[data-skin=acid] .aic-card:is(:hover,:focus-within) .aic-profile img {
+  transform:scale(.88) rotate(-4deg);transition-delay:0s;
+}
+.aic-root[data-skin=acid] .aic-card .aic-bottom {
+  top:64%;bottom:4%;left:6%;right:6%;border-radius:0;background:none;
+  box-shadow:none;border-top:1px solid #39278e80;
+}
+.aic-root[data-skin=acid] .aic-card:is(:hover,:focus-within) .aic-bottom {top:59%}
+.aic-root[data-skin=acid] .aic-card .aic-teaser {display:none}
+.aic-root[data-skin=acid] .aic-card .aic-content {
+  opacity:1;visibility:visible;transform:none;pointer-events:auto;
+  justify-content:flex-start;gap:0;left:0;right:0;padding-top:3cqw;bottom:15cqw;
+}
+.aic-root[data-skin=acid] .aic-card .aic-email {font-size:5.65cqw;letter-spacing:0}
+.aic-root[data-skin=acid] .aic-seg {font-weight:800}
+.aic-root[data-skin=acid] .aic-card .aic-desc {font-size:4.1cqw;margin:2.4cqw 0 0}
+.aic-root[data-skin=acid] .aic-card .aic-bottom-bar {
+  bottom:1.4cqw;left:0;right:0;border:1.5px solid #302091;
+  background:#fffdf6;border-radius:8cqw;padding:1.5cqw 0;
+}
+.aic-root[data-skin=acid] .aic-card .aic-icons {justify-content:space-evenly;gap:0}
+.aic-root[data-skin=acid] .aic-card .aic-icon {width:10cqw;height:10cqw}
+.aic-root[data-skin=acid] .aic-icon-img {filter:sepia(1) saturate(6) hue-rotate(207deg)}
+.aic-root[data-skin=acid] .aic-icon:is(:hover,:focus-visible) {transform:rotate(-9deg) scale(1.18)}
+@media (prefers-reduced-motion:no-preference) {
+  .aic-root[data-skin=acid] .aic-card .aic-profile {transition:transform .42s var(--aic-ease)}
+  .aic-root[data-skin=acid].aic-inline .aic-card,
+  .aic-root[data-skin=acid] .is-open .aic-card {animation:aic-insert .4s ease-out both}
+}
+
+/* Landscape reflows artwork and controls without scaling either axis independently. */
+.aic-root[data-skin][data-layout=wide].aic-inline {
+  width:min(480px,calc(100vw - 40px),calc(160vh - 70px));
+}
+.aic-root[data-skin][data-layout=wide] .aic-panel {
+  width:min(336px,calc(100vw - 38px),var(--sd-available,336px));
+}
+.aic-root[data-skin][data-layout=wide] .aic-card {width:100%;aspect-ratio:8/5;border-radius:5%}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-owner-name {
+  inset:17% auto auto 45%;width:50%;height:auto;max-width:none;text-align:center;
+  font-size:9cqw;line-height:1.1;letter-spacing:-.45cqw;
+}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-bottom {
+  inset:39% 5% 12% 46%;background:none;border:0;border-radius:0;
+}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-content {
+  opacity:1;visibility:visible;pointer-events:auto;transform:none;
+  inset:0 0 auto;height:auto;gap:0;justify-content:flex-start;padding:1.5cqw 0 0;
+}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-email-text {font-size:3.65cqw;letter-spacing:0}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-desc,
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-hover-label {font-size:clamp(10px,2.8cqw,14px);margin-top:1.8cqw;padding:0;line-height:1.3}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-bottom-bar {inset:auto 0 1cqw;padding:1cqw 0}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-icons {gap:0;justify-content:space-evenly;width:100%}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-icon {width:7cqw;height:7cqw}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-icon:is(:hover,:focus-visible) {transform:translateY(-2px) scale(1.1);outline:2px solid var(--aic-primary)}
+.aic-root[data-skin][data-layout=wide] .aic-card .aic-profile {inset:12% auto auto 6%;width:38%;height:76%;border-radius:3cqw}
+.aic-root[data-skin=sd][data-layout=wide] .aic-card {
+  clip-path:polygon(0 0,92% 0,100% 13%,100% 100%,0 100%,0 45%,1.5% 45%,1.5% 24%,0 24%);
+  background-size:8% 13%,4% 10%,51% 11%,140px 140px,auto;
+}
+.aic-root[data-skin=sd][data-layout=wide] .aic-card::before,
+.aic-root[data-skin=sd][data-layout=wide] .aic-plate::before {inset:12% 4%}
+.aic-root[data-skin=sd][data-layout=wide] .aic-card::after {left:2%;font-size:1.7cqw}
+.aic-root[data-skin=sd][data-layout=wide] .aic-card .aic-profile {left:4%;width:40%;--sd-radius:18cqw;--sd-center:16cqw}
+.aic-root[data-skin=sd][data-layout=wide] .aic-profile::before {font-size:4cqw;height:8cqw}
+.aic-root[data-skin=sd][data-layout=wide] .aic-profile::after {height:5cqw}
+.aic-root[data-skin=sd][data-layout=wide] .aic-serial {top:4%;font-size:1.7cqw}
+.aic-root[data-skin=sd][data-layout=wide] .aic-owner-name::before,
+.aic-root[data-skin=sd][data-layout=wide] .aic-card .aic-owner-name::after {font-size:2cqw}
+.aic-root[data-skin=acid][data-layout=wide] .aic-card::before {top:6%;right:8%;font-size:2cqw;padding:.2cqw 1.4cqw}
+.aic-root[data-skin=acid][data-layout=wide] .aic-card .aic-profile {inset:5% auto auto 3%;width:40%;height:90%;background:#452789 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20224%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23281563%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23755ad7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff91b3%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%22.6%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fef792%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fe6ba3%22%2F%3E%3C%2FlinearGradient%3E%3Cpath%20id%3D%22t%22%20d%3D%22M0%20-13Q2%20-2%2011%200Q2%202%200%2013Q-2%202%20-11%200Q-2%20-2%200%20-13Z%22%20fill%3D%22%23ffef79%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fdefs%3E%3Crect%20width%3D%22320%22%20height%3D%22224%22%20fill%3D%22url%28%23s%29%22%2F%3E%3Cpath%20fill%3D%22%2355e3ff%22%20opacity%3D%22.32%22%20d%3D%22M0%20190Q50%20100%20170%20104T320%2020V224H0Z%22%2F%3E%3Cg%20fill%3D%22white%22%3E%3Ccircle%20cx%3D'0'%20cy%3D'0'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'83'%20cy%3D'17'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'166'%20cy%3D'68'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'249'%20cy%3D'153'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'17'%20cy%3D'57'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'100'%20cy%3D'210'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'183'%20cy%3D'182'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'266'%20cy%3D'188'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'34'%20cy%3D'13'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'117'%20cy%3D'87'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'200'%20cy%3D'195'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'283'%20cy%3D'122'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'51'%20cy%3D'83'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'134'%20cy%3D'78'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'217'%20cy%3D'107'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'300'%20cy%3D'170'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'68'%20cy%3D'52'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'151'%20cy%3D'183'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'234'%20cy%3D'133'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'2'%20cy%3D'117'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'85'%20cy%3D'135'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'168'%20cy%3D'187'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'251'%20cy%3D'58'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'19'%20cy%3D'178'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'102'%20cy%3D'117'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'185'%20cy%3D'90'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'268'%20cy%3D'97'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'36'%20cy%3D'138'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'119'%20cy%3D'213'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'202'%20cy%3D'107'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'285'%20cy%3D'35'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'53'%20cy%3D'212'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'136'%20cy%3D'208'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'219'%20cy%3D'23'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'302'%20cy%3D'87'%20r%3D'1.05'%2F%3E%3Ccircle%20cx%3D'70'%20cy%3D'185'%20r%3D'1.5'%2F%3E%3Ccircle%20cx%3D'153'%20cy%3D'102'%20r%3D'0.6'%2F%3E%3Ccircle%20cx%3D'236'%20cy%3D'53'%20r%3D'1.05'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2857%2060%29%20rotate%28-28%29%22%20stroke%3D%22%2324145a%22%20stroke-width%3D%222%22%3E%3Ccircle%20r%3D%2232%22%20fill%3D%22url%28%23p%29%22%2F%3E%3Cpath%20d%3D%22M-30%20-11C-109%200%20-5%2023%2048%206Q66%20-2%2030%20-11Q70%203%200%204Q-65%204%20-30%20-11Z%22%20fill%3D%22%238bffff%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22284%22%20cy%3D%2219%22%20r%3D%2223%22%20fill%3D%22%2373e9de%22%20stroke%3D%22%23221a67%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M-5%20142Q26%20117%2047%20162Q80%20149%2099%20195H218Q230%20139%20267%20156Q283%20114%20330%20139V230H-5Z%22%20fill%3D%22%23e897ff%22%20stroke%3D%22%2340307d%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M-6%20191Q27%20149%2067%20190Q103%20176%20125%20215H185Q221%20166%20261%20192Q294%20170%20330%20180V235H-6Z%22%20fill%3D%22url%28%23p%29%22%20stroke%3D%22%23432784%22%20stroke-width%3D%223%22%2F%3E%3Cuse%20href%3D%22%23t%22%20x%3D%2295%22%20y%3D%22114%22%2F%3E%3Cuse%20href%3D%22%23t%22%20x%3D%22245%22%20y%3D%2256%22%2F%3E%3Cuse%20href%3D%22%23t%22%20x%3D%22284%22%20y%3D%22123%22%2F%3E%3Cuse%20href%3D%22%23t%22%20x%3D%2232%22%20y%3D%22164%22%2F%3E%3C%2Fsvg%3E") 24% center/cover no-repeat;border:2px solid #302091;box-shadow:0 0 0 4px white}
+.aic-root[data-skin=acid][data-layout=wide] .aic-card .aic-profile img {transform:translateY(6%) scale(1)}
+.aic-root[data-skin=acid][data-layout=wide] .aic-card:is(:hover,:focus-within) .aic-profile {transform:rotate(2deg) scale(.96)}
+/* Foil print on the existing Acid collectible. */
+.aic-root[data-skin=acid] .aic-card .aic-profile img {
+  filter:drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white);
+}
+.aic-root[data-skin=acid] .aic-plate {
+  display:block;position:absolute;inset:0;z-index:6;pointer-events:none;
+  border-radius:inherit;overflow:hidden;
+  background:linear-gradient(112deg,transparent 37%,#90ffff33 45%,#fff6 49%,#ff98f538 53%,transparent 62%) 100% 0/330% 100%;
+}
+.aic-root[data-skin=acid] .aic-plate::before {
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:6px;
+  background:linear-gradient(120deg,#6df2ff,#ffe88b,#ff75b9,#ad98ff,#63fff4,#faff77,#ff9fd1);
+  -webkit-mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.aic-root[data-skin=acid] .aic-serial {display:none}
+.aic-root[data-skin=acid] .aic-card .aic-owner-name {
+  background:linear-gradient(#fff983 25%,#ffba68 60%,#ff78b7 90%);
+  background-clip:text;color:transparent;text-shadow:none;-webkit-text-stroke:.54cqw #302091;
+  filter:drop-shadow(0 .75cqw #302091);
+}
+.aic-root[data-skin=acid][data-layout=wide] .aic-card .aic-profile::after {
+  content:"✦";position:absolute;top:9%;right:9%;color:#fff685;
+  font:6cqw Georgia;text-shadow:1px 1px #382078;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .aic-root[data-skin=acid] .aic-plate {transition:background-position .75s ease}
+  .aic-root[data-skin=acid] .aic-card:is(:hover,:focus-within) .aic-plate {background-position:0 0}
+}
+
+/* Wide covers keep the outer hit area steady while the inner panels recompose. */
+.aic-root[data-skin][data-layout=wide] .aic-card {
+  --fold:cubic-bezier(.22,.8,.22,1);
+}
+.aic-root[data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-owner-name {
+  top:33%;left:53%;width:43%;font-size:11cqw;
+}
+.aic-root[data-skin=sd][data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-profile {
+  width:49%;--sd-radius:21cqw;
+}
+.aic-root[data-skin=sd][data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-profile img {
+  transform:translateY(6%) scale(.98);
+}
+.aic-root[data-skin=acid][data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-profile {
+  width:49%;transform:rotate(-2deg);
+}
+.aic-root[data-skin=acid][data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-profile img {
+  transform:translateY(6%) scale(1.08) rotate(-5deg);
+}
+.aic-root[data-layout=wide] .aic-card .aic-bottom::before {
+  content:"✦   MOTION   /   01   ✦";white-space:pre;
+  position:absolute;top:39%;width:100%;left:9%;
+  text-align:center;letter-spacing:.24cqw;font:700 2.15cqw monospace;
+  color:var(--aic-text-on-bottom);pointer-events:none;
+}
+.aic-root[data-layout=wide] .aic-card:is(:hover,:focus-within) .aic-bottom::before {
+  opacity:0;transform:translateY(-1.8cqw);transition-delay:0s;
+}
+.aic-root[data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-content {
+  opacity:0;transform:translateY(3cqw);pointer-events:none;
+}
+.aic-root[data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-bottom-bar {
+  opacity:0;transform:translateY(4cqw);pointer-events:none;
+}
+.aic-root[data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-icon {
+  translate:0 4cqw;opacity:0;
+}
+.aic-root[data-layout=wide] .aic-card .aic-bottom-bar {justify-content:center}
+.aic-root[data-layout=wide] .aic-card .aic-icon:nth-child(2) {--beat:40ms}
+.aic-root[data-layout=wide] .aic-card .aic-icon:nth-child(3) {--beat:80ms}
+.aic-root[data-layout=wide] .aic-card .aic-icon:nth-child(4) {--beat:120ms}
+@media (prefers-reduced-motion:no-preference) {
+  .aic-root[data-skin][data-layout=wide] .aic-card .aic-profile {
+    transition:width .52s var(--fold),transform .55s var(--fold);
+  }
+  .aic-root[data-skin][data-layout=wide] .aic-card .aic-profile img {
+    transition:transform .58s var(--fold);
+  }
+  .aic-root[data-skin][data-layout=wide] .aic-card .aic-owner-name {
+    transition:top .46s var(--fold),left .46s var(--fold),width .46s var(--fold),font-size .46s var(--fold);
+  }
+  .aic-root[data-layout=wide] .aic-bottom::before {
+    transition:opacity .16s ease .18s,transform .28s var(--fold) .16s;
+  }
+  .aic-root[data-skin][data-layout=wide] .aic-card .aic-content,
+  .aic-root[data-skin][data-layout=wide] .aic-card .aic-bottom-bar {
+    transition:opacity .16s ease,transform .28s var(--fold);
+  }
+  .aic-root[data-skin][data-layout=wide] .aic-card:is(:hover,:focus-within) .aic-content {
+    transition:opacity .22s ease .14s,transform .4s var(--fold) .12s;
+  }
+  .aic-root[data-skin][data-layout=wide] .aic-card:is(:hover,:focus-within) .aic-bottom-bar {
+    transition:opacity .2s ease .2s,transform .38s var(--fold) .18s;
+  }
+  .aic-root[data-layout=wide] .aic-card .aic-icon {
+    transition:translate .32s var(--fold),opacity .16s,transform .2s var(--fold);
+  }
+  .aic-root[data-layout=wide] .aic-card:is(:hover,:focus-within) .aic-icon {
+    transition-delay:calc(.2s + var(--beat,0ms)),calc(.2s + var(--beat,0ms)),0s;
+  }
+  .aic-root[data-skin=sd][data-layout=wide] .aic-card:is(:hover,:focus-within) .aic-plate::after {
+    animation:aic-scan .62s ease-out both;
+  }
+  .aic-root[data-skin=sd][data-layout=wide] .aic-card .aic-grip {transition:transform .35s var(--fold)}
+  .aic-root[data-skin=sd][data-layout=wide] .aic-card:is(:hover,:focus-within) .aic-grip {transform:translateY(12%)}
+}
+@keyframes aic-scan {from {background-position:100% 0} to {background-position:0 0}}
+@media (hover:none) {
+  .aic-root[data-layout=wide] .aic-card .aic-bottom::before {display:none}
+  .aic-root[data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-owner-name {top:17%;left:45%;width:50%;font-size:9cqw}
+  .aic-root[data-layout=wide] .aic-card:not(:hover):not(:focus-within) :is(.aic-content,.aic-bottom-bar,.aic-icon) {
+    opacity:1;transform:none;translate:none;pointer-events:auto;
+  }
+  .aic-root[data-skin][data-layout=wide] .aic-card:not(:hover):not(:focus-within) .aic-profile {width:40%}
 }

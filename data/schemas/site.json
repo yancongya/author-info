@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yancongya/author-info/data/schemas/site.json",
+  "title": "site.json",
+  "description": "站点 / 品牌 / 产品上下文。作者事实仍在 profile.json；card 与 legal 通过 @ref 读取。",
+  "type": "object",
+  "required": ["brand", "contact"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "last_updated": { "type": "string" },
+    "note": { "type": "string" },
+    "site_id": { "type": "string" },
+    "brand": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "name_en": { "type": "string" },
+        "domain": { "type": "string" },
+        "url": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "product": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "name_en": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "contact": {
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "wechat": { "type": "string" },
+        "legal": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "tagline": {
+      "oneOf": [
+        { "type": "string" },
+        { "$ref": "common.json#/$defs/i18n_text" }
+      ]
+    },
+    "stack": { "type": "string" }
+  },
+  "additionalProperties": false
+}

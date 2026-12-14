@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yancongya/author-info/data/schemas/legal.json",
+  "title": "legal.json",
+  "description": "隐私政策 / 服务条款。product_name / contact_email 可写 @ref；正文可用 {{product_name}} {{contact_email}} 占位。",
+  "type": "object",
+  "properties": {
+    "schema_version": { "type": "string" },
+    "last_updated": { "type": "string" },
+    "note": { "type": "string" },
+    "effective_date": { "type": "string" },
+    "contact_email": { "type": "string" },
+    "product_name": { "type": "string" },
+    "privacy": { "type": "object" },
+    "terms": { "type": "object" },
+    "notice": {
+      "oneOf": [
+        { "type": "string" },
+        { "$ref": "common.json#/$defs/i18n_text" }
+      ]
+    }
+  },
+  "additionalProperties": true
+}

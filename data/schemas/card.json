@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yancongya/author-info/data/schemas/card.json",
+  "title": "card.json",
+  "description": "components/interactive-card 配置。v3 起支持 identity + @ref；旧版 owner_name/description/copy 字段继续可用。",
+  "type": "object",
+  "properties": {
+    "schema_version": { "type": "string" },
+    "last_updated": { "type": "string" },
+    "note": { "type": "string" },
+    "extends": { "type": "string", "description": "预留：可指向 @profile 等基础配置" },
+    "identity": {
+      "type": "object",
+      "description": "v3 身份字段；值可以是普通字符串或 @ref",
+      "properties": {
+        "name": { "type": "string" },
+        "description": {
+          "oneOf": [
+            { "type": "string" },
+            { "$ref": "common.json#/$defs/i18n_text" }
+          ]
+        },
+        "avatar": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "owner_name": { "type": "string", "description": "旧版：卡片右上角展示名" },
+    "description": {
+      "description": "旧版：卡片简介",
+      "oneOf": [
+        { "type": "string" },
+        { "$ref": "common.json#/$defs/i18n_text" }
+      ]
+    },
+    "email_display": {
+      "type": "object",
+      "description": "邮箱装饰分段（用于下划线交互）",
+      "properties": {
+        "local": { "type": "string" },
+        "domain_user": { "type": "string" },
+        "domain_suffix": { "type": "string" },
+        "scroll_names": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "copy": {
+      "type": "object",
+      "description": "图标点击时复制的字符串；值可以是 @ref",
+      "properties": {
+        "wechat_id": { "type": "string" },
+        "email": { "type": "string" },
+        "website": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "avatar": { "type": "string" },
+    "wechat_qrcode": { "type": "string" },
+    "cycle": {
+      "type": "array",
+      "description": "书本图标循环账号。copy 可直接写，或用 link_ref / donate_ref 指向权威 URL。",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "icon": { "type": "string", "description": "图标名；按 assets/<icon>.png|.webp 解析，可自定义" },
+          "label": {
+            "oneOf": [
+              { "type": "string" },
+              { "$ref": "common.json#/$defs/i18n_text" }
+            ]
+          },
+          "display": { "type": "string", "description": "域名滚动位显示名" },
+          "copy": { "type": "string", "description": "点击复制内容" },
+          "link_ref": { "type": "string", "description": "指向 links.json 的 key，自动派生 copy" },
+          "donate_ref": { "type": "string", "description": "指向 donate.json.methods 的 key，自动派生 copy" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "labels": {
+      "type": "object",
+      "description": "悬浮标签文案；支持 copied / copy_failed",
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "string" },
+          { "$ref": "common.json#/$defs/i18n_text" }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

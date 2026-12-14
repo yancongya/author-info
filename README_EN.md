@@ -8,20 +8,23 @@ Agent Skill for storing and retrieving author information: name, bio, contact, s
 
 ## Design Principles
 
-**Data is the single source of truth, specs are the output contract, visuals follow the host project.**
+**The manifest is the entry point; JSON holds facts, Markdown holds long-form content, specs are the output contract, blueprints are optional structure, visuals follow the host project.**
 
-- `data/*.json`: author facts, maintained in one place;
+- `manifest.json`: single entry point for datasets, long-form content, specs, blueprints, components, and preview views;
+- `data/*.json`: author facts and bindings (`@ref` / `link_ref` / `donate_ref`), maintained in one place;
+- `data/content/*.md`: bio, project descriptions, legal copy;
 - `specs/*.md`: what each output must contain, plus semantics and acceptance criteria;
+- `blueprints/*.md`: optional block/slot references without visuals;
 - `components/`: **admission-based reusable interactive components** — only UI whose behavior is too complex to capture in prose; currently the navbar author-info popover.
 
-There are **no fixed footer, author-card, legal-modal, or Markdown templates**. Those outputs are generated from `specs/` so one visual template does not constrain every site. Read `specs/components.md` before adding an interactive component.
+There are **no fixed footer, author-card, legal-modal, or Markdown templates**. Those outputs are generated from `specs/` so one visual template does not constrain every site. `blueprints/` only describes structure, never colors, fonts, or CSS. Read `specs/components.md` before adding an interactive component.
 
 ### Why no fixed templates
 
 A fixed footer or card template locks colors, typography, spacing, and DOM structure together; adopting it into another project means fighting its styles first. This skill fixes **information and constraints**, not **layout**:
 
-- What a footer must contain, how it is labeled, how to verify it → `specs/footer.md`
-- What an author dossier must include → `specs/author-card.md`
+- What a footer must contain, how it is labeled, how to verify it → `specs/footer.md` (structure: `blueprints/footer.md`)
+- What an author dossier must include → `specs/author-card.md` (structure: `blueprints/author-card.md`)
 - Field order for README / plain text / donate → the matching spec
 - The interactive card stays a reusable component because its interaction and design are specific (admission rules: `specs/components.md`)
 
@@ -43,7 +46,13 @@ A fixed footer or card template locks colors, typography, spacing, and DOM struc
 ```text
 .                            # repo root = skill root (SKILL.md lives here)
 ├── SKILL.md                 # triggers + workflow
-├── data/                    # canonical JSON (profile / links / donate / projects / card / legal / schema)
+├── manifest.json            # entry point: datasets / content / specs / blueprints / components
+├── data/                    # canonical JSON
+│   ├── profile.json / site.json / links.json / donate.json
+│   ├── projects.json        # index: link_ref + content
+│   ├── card.json / legal.json
+│   ├── schemas/             # per-dataset JSON Schema (shared defs in common.json)
+│   ├── content/             # long-form Markdown (projects/*.md, legal/*.md reserved)
 │   └── resources/           # avatar & payment QR images
 ├── specs/                   # output contracts: required info / semantics / a11y / acceptance
 │   ├── components.md        # component admission rules
@@ -54,10 +63,19 @@ A fixed footer or card template locks colors, typography, spacing, and DOM struc
 │   ├── readme-author.md
 │   ├── text-card.md
 │   └── donate-block.md
+├── blueprints/              # structure only: blocks / slots / required fields
 ├── components/
 │   ├── README.md            # component registry + how to add one
 │   └── interactive-card/    # current admitted component (navbar About Me popover)
 ├── locales/                 # zh-CN.json / en-US.json
+├── preview/                 # local preview console (dev-only, not distributed)
+│   ├── lib/                 # SDK layers: core / refs / content / texts / api
+│   └── parts/               # preview panels
+├── webui/                   # local data studio (dev-only, not distributed)
+│   ├── lib/                 # HTTP wrapper + dataset meta / path helpers
+│   └── preview-frame.html   # live preview iframe reusing preview/
+├── scripts/                 # checks, tests, local server
+│   └── lib/                 # schema validator, data rules, structure checks
 └── README.md / README_EN.md / LICENSE / package.json
 ```
 
@@ -78,21 +96,22 @@ Edit the root `data/`:
 | File | What to change |
 |------|----------------|
 | `profile.json` | name, bio, email, location, company, avatar |
+| `site.json` | brand / product / domain / site contacts / tagline |
 | `links.json` | GitHub, Bilibili, Xiaohongshu, etc. |
 | `donate.json` | Alipay, WeChat, Afdian, etc. |
-| `projects.json` | featured projects |
-| `card.json` | interactive card copy / cycle accounts / email segments |
+| `projects.json` | featured project index; long copy in `content/projects/*.md` |
+| `card.json` | interactive card copy / cycle accounts / email segments (use `@ref`) |
 | `legal.json` | privacy policy / terms of service copy |
 | `resources/` | avatar and QR images |
 
 Rules:
 
 - Use **English snake_case** keys; put UI labels in `display_name`
-- Do **not** duplicate the same URL across files
+- Do **not** duplicate the same URL across files; use `@ref` / `link_ref` / `donate_ref` to point at the canonical source
 - No placeholders such as `your-username`; disable or delete unused donate methods
 - Bump `last_updated` after edits
 
-See `data/schema.json` for field details.
+See `data/schemas/` for field details and `components/interactive-card/card.schema.json` for card config.
 
 ### 3. Install
 
@@ -192,18 +211,21 @@ To add an interactive component: pass the admission criteria in `specs/component
 
 ---
 
-## Preview
+## Preview & editing
 
-The interactive-card example lives at `components/interactive-card/interactive-card.html`. Serve the repo root with any static server:
+The local preview console lives in `preview/` and the data studio in `webui/`. Both are maintainer-only tools for inspecting / editing `data/` — **not output templates, and not distributed with the skill**.
 
 ```bash
-npx serve .
-# or
-python -m http.server 8080
-# open http://localhost:8080/components/interactive-card/interactive-card.html
+python scripts/serve.py 8099
+# preview http://127.0.0.1:8099/preview/index.html
+# edit    http://127.0.0.1:8099/webui/index.html
 ```
 
-Footers, author dossiers, and README sections no longer ship fixed previews; they are generated from `specs/`.
+The preview has overview, interactive card, author dossier, footer, text, README, and data-status panels, with zh / EN and dark / light toggles. Panels read `data/*.json` live; the SDK layers live in `preview/lib/` and panels in `preview/parts/` — both are preview-only and should not be copied into host projects.
+
+The studio loads every dataset from `manifest.datasets` and edits the preview canvas directly: double-click text to change it, click the avatar / QR codes to replace images, then save back to `data/*.json`. Use the raw-JSON drawer for adding or removing entries. Saving can run `node scripts/validate-data.mjs`. The write API only accepts local origins and manifest-declared files. See `webui/README.md`.
+
+The component example still lives at `components/interactive-card/interactive-card.html`.
 
 ---
 

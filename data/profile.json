@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "last_updated": "2025-01-01",
+  "last_updated": "2026-12-07",
   "name": "烟囱鸭",
   "name_en": "Tycon",
   "bio": {
@@ -14,5 +14,19 @@
   },
   "company": null,
   "avatar": "data/resources/avatar.webp",
-  "avatar_fallback": "data/resources/avatar.png"
+  "avatar_fallback": "data/resources/avatar.png",
+  "skills": [
+    "Motion Design",
+    "After Effects",
+    "CEP / ExtendScript",
+    "Frontend"
+  ],
+  "availability": {
+    "status": "open",
+    "note": {
+      "zh": "欢迎开源交流与产品合作",
+      "en": "Open to open-source collaboration and product inquiries"
+    }
+  },
+  "preferred_contact": "email"
 }

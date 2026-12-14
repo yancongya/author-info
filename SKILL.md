@@ -5,27 +5,40 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 
 # author-info
 
-从本 skill 的 `data/*.json` 读取作者信息，先读 `specs/` 的对应契约，再按目标项目现场生成输出。
+从本 skill 的 `manifest.json` 找到数据、内容、契约与组件入口，读 `data/*.json` 的事实与 `data/content/*.md` 的长文本，先读 `specs/` 的对应契约，再按目标项目现场生成输出。
 
-**可复用交互组件**放在 `components/`（准入制，当前为 `interactive-card/`）。页脚、作者档案、README、纯文本、打赏、法律弹窗都不提供固定视觉模板；只做静态皮肤的也不进组件。
+**可复用交互组件**放在 `components/`（准入制，当前为 `interactive-card/`）。页脚、作者档案、README、纯文本、打赏、法律弹窗都不提供固定视觉模板；只做静态皮肤的也不进组件。`blueprints/` 只给区块与槽位，不给视觉。
 
-## 数据与规范（权威来源）
+## 入口与数据（权威来源）
 
 | 路径 | 职责 |
 |------|------|
-| `data/profile.json` | 姓名、简介、邮箱、所在地、公司、头像 |
-| `data/links.json` | 社交与主页链接（链接区权威源；项目 URL 在 projects.json，同一地址可在链接区与项目区各保留一次） |
+| `manifest.json` | **唯一入口**：数据集、长文本模板、specs、blueprints、组件、预览视图 |
+| `data/profile.json` | 作者事实：姓名、简介、邮箱、所在地、公司、头像 |
+| `data/site.json` | 站点 / 品牌 / 产品上下文：品牌名、域名、站点联系人、tagline |
+| `data/links.json` | 社交与主页链接（URL 权威源） |
 | `data/donate.json` | 打赏/赞助方式（含开关与优先级） |
-| `data/projects.json` | 代表作 / 项目列表 |
-| `data/card.json` | 导航栏交互作者卡专用配置 |
-| `data/legal.json` | 隐私政策 / 服务条款结构化文案（可参数化） |
-| `data/schema.json` | 字段定义、类型、是否必填 |
+| `data/projects.json` | 代表作索引：`link_ref` 指向 `links.json`，`content` 指向 Markdown |
+| `data/card.json` | 交互作者卡配置：`identity` / `copy` 用 `@ref` 引用其他数据 |
+| `data/legal.json` | 隐私政策 / 服务条款结构化文案；产品名与联系人用 `@ref` |
+| `data/content/` | 长文本 Markdown：`projects/<id>.<lang>.md`、预留 `legal/<doc>.<lang>.md` |
+| `data/schemas/` | 按数据集拆分的 JSON Schema；`common.json` 存共享定义 |
 | `data/resources/` | 头像、收款码等图片 |
+| `locales/` | Skill 自身的多语言展示元数据（`zh-CN.json` / `en-US.json`） |
 | `specs/` | **输出契约**：必含信息、语义、无障碍、验收标准；不规定视觉 |
+| `blueprints/` | **结构蓝图**：区块顺序、槽位、必填字段；不含视觉 |
 | `specs/components.md` | **组件准入契约**：何时允许新增可复用交互组件 |
 | `components/` | **准入制可复用交互组件**（当前：`interactive-card/`） |
 | `components/README.md` | 组件登记表与新增步骤 |
 | `components/interactive-card/` | 导航栏 About Me 交互弹窗 |
+
+### 数据绑定
+
+- 字符串以 `@` 开头表示引用，例如 `@profile.name`、`@site.contact.email`、`@donate.wechat.qrcode`。
+- `projects.*.link_ref` 指向 `links.json` 的 key；`url` / `name` 可省略。
+- `card.cycle[]` 可用 `link_ref` / `donate_ref` 派生复制内容，不要双写 URL。
+- 引用必须能解析；`npm run check` 会报错。组件挂载时传 `options.data` 自动解析。
+
 
 ### 输出契约索引
 
@@ -42,7 +55,7 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 ## 硬性规则
 
 1. **永远以 `data/` 下最新 JSON 为准**，禁止使用记忆、对话历史或示例里的旧数据。
-2. **路径解析**：JSON 中的图片路径（如 `data/resources/avatar.webp`）相对于 **skill 根目录**（即本 `SKILL.md` 所在目录）解析。Skill 可能安装在项目 `.cursor/skills/author-info/`、`.claude/skills/author-info/`、`.mimocode/skills/author-info/`，或用户全局目录 `~/.claude/skills/author-info/`、`~/.cursor/skills/author-info/`、`~/.config/mimocode/skills/author-info/` 等位置。读取时先定位 SKILL.md 所在目录，再拼相对路径，**禁止写死绝对路径或依赖仓库外层目录**。
+2. **路径解析**：JSON 中的图片路径（如 `data/resources/avatar.webp`）相对于 **skill 根目录**（即本 `SKILL.md` 所在目录）解析。Skill 可能安装在项目 `.cursor/skills/author-info/`、`.claude/skills/author-info/`、`.agents/skills/author-info/`、`.mimocode/skills/author-info/`，或用户全局目录 `~/.claude/skills/author-info/`、`~/.cursor/skills/author-info/`、`~/.agents/skills/author-info/`、`~/.config/mimocode/skills/author-info/` 等位置。读取时先定位 SKILL.md 所在目录，再拼相对路径，**禁止写死绝对路径或依赖仓库外层目录**。
 3. **只输出 `enabled: true` 的打赏方式**，并按 `priority` 升序。
 4. **占位符/空值**：若 URL 含 `your-`、`example.com` 等占位模式，或字段为 `null`/空，**不得编造**；跳过该项并在结果里注明「缺失」。
 5. **文件缺失**：若所需 JSON 不存在，明确告知用户缺哪个文件，引导其创建，不要静默跳过。
@@ -55,24 +68,26 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 
 | 用户意图 | 读取 |
 |----------|------|
-| 基本信息 / 名片 / bio | `profile.json` |
+| 不确定有哪些数据 / 输出面 | `manifest.json` |
+| 基本信息 / 名片 / bio | `profile.json`（详细 bio 可读 `data/content/bio.<lang>.md`） |
+| 站点品牌 / 产品 / 域名 | `site.json` |
 | GitHub / 社交 / 链接 | `links.json` |
-| 项目 / 作品 | `projects.json` |
+| 项目 / 作品 | `projects.json` + `data/content/projects/*.md` |
 | 打赏 / 赞助 / 二维码 | `donate.json` |
-| 站点页脚 / 落地页联系模块 | 上述数据 + `specs/footer.md` |
-| 作者档案 / 完整作者介绍 | 上述数据 + `specs/author-card.md` |
-| README 作者区 | 上述数据 + `specs/readme-author.md` |
+| 站点页脚 / 落地页联系模块 | 上述数据 + `specs/footer.md`（结构可参考 `blueprints/footer.md`） |
+| 作者档案 / 完整作者介绍 | 上述数据 + `specs/author-card.md`（结构可参考 `blueprints/author-card.md`） |
+| README 作者区 | 上述数据 + `specs/readme-author.md`（结构可参考 `blueprints/readme-author.md`） |
 | 纯文本名片 | `profile.json` + `links.json` + `donate.json` + `specs/text-card.md` |
 | 单独打赏区块 | `donate.json` + `specs/donate-block.md` |
 | 隐私政策 / 服务条款 / 法律弹窗 | `data/legal.json` + `specs/legal-modals.md` |
-| 导航栏交互作者卡 / About Me 悬浮卡 | `data/card.json` + `specs/interactive-card.md` + `components/interactive-card/` |
+| 导航栏交互作者卡 / About Me 悬浮卡 | `data/card.json` + `specs/interactive-card.md` + `components/interactive-card/` + `card.schema.json` |
 | 新增 / 复用交互性强的组件 | `specs/components.md` + `components/README.md` |
-| 校验字段含义 | `data/schema.json` |
+| 校验字段含义 | `data/schemas/<key>.json` + `components/interactive-card/card.schema.json` |
 
 ## 输出工作流
 
-1. 确认 skill 根目录，读取所需 JSON。
-2. 选择对应的 `specs/<surface>.md`，把「必含信息」当作硬性清单。
+1. 确认 skill 根目录，读取 `manifest.json` 和所需 JSON；长文本按 `manifest.content` 模板加载。
+2. 选择对应的 `specs/<surface>.md`，把「必含信息」当作硬性清单；需要结构参考时再读 `blueprints/`。
 3. 判断输出性质：
    - **纯文本 / Markdown**：按 spec 的字段与顺序生成，直接交付；不输出 `{{...}}`。
    - **网页（HTML/CSS/JS）**：先观察宿主项目的设计系统（CSS 变量、字体、间距、圆角、主题、组件），再现场生成结构、样式和交互。宿主没有设计系统时，给出最小可维护方案并说明 tokens。
@@ -102,46 +117,12 @@ description: 获取并输出作者个人信息（昵称、简介、邮箱、所�
 
 ## 可复用组件
 
-`components/` 采用准入制：只放交互 / 行为复杂、值得复用的组件，规则见 `specs/components.md`。目前登记了 `interactive-card`。
+`components/` 采用准入制：只放交互 / 行为复杂、值得复用的组件，规则见 `specs/components.md`。当前只有 `interactive-card`，接入细节看 `components/interactive-card/README.md`，配置契约看 `card.schema.json`。
 
-来源：image-compression 项目导航栏「关于我」卡牌。已组件化，可直接嵌入任意站点。
-
-| 文件 | 用途 |
-|------|------|
-| `components/interactive-card/interactive-card.css` | 样式（作用域 `.aic-*`，避免污染） |
-| `components/interactive-card/interactive-card.js` | 行为 API：`AuthorInfoCard.mount` |
-| `components/interactive-card/interactive-card.html` | 集成示例（注释版，可直接打开预览） |
-| `components/interactive-card/README.md` | 接入说明 |
-| `components/interactive-card/assets/` | 图标（png 静态 / webp 悬停动画）与微信码 |
-| `data/card.json` | 文案、邮箱分段、循环账号等配置 |
-
-**能力**：悬停展开名片、邮箱分段高亮 + 下划线、四图标（微信/邮箱/网站/循环社交）悬停标签与点击复制、微信收款码浮层、B站/小红书/爱发电循环切换、名称闪光。
-
-### 接入步骤
-
-1. 拷贝 `components/interactive-card/` 到目标站点（或引用 skill 内路径）。
-2. 引入 CSS/JS，准备 trigger 或内联容器。
-3. 读取 `data/card.json`（或按站点改一份），调用：
-
-```js
-AuthorInfoCard.mount('#about-me-btn', config, {
-  mode: 'popover',          // 或 'inline'
-  base: './',                 // avatar / wechat_qrcode 相对路径基准
-  assetBase: './components/interactive-card/assets/',
-  lang: 'zh',                 // 或 'en'
-  dark: false                 // true 启用暗色卡
-});
-```
-
-4. 文案与复制内容一律以 `data/card.json` 为准；社交循环项对应 `links.json` / `donate.json` URL 时不要双写，`card.json` 的 `copy` 填最终要复制的字符串。
-5. 交互与无障碍验收见 `specs/interactive-card.md`。
-
-### 与数据文件的关系
-
-- `owner_name` / `description`：展示名与简介（也可回退 `profile.json` 的 `name` / `bio`）
-- `email_display`：邮箱**装饰分段**（local + domain_user + suffix）；完整邮箱用 `copy.email`（可回退 `profile.json.email`）
-- `cycle[]`：书本图标三态循环（小红书 / B站 / 爱发电），URL 权威源仍是 `links.json` / `donate.json`
-- `wechat_qrcode`：回退 `donate.json` 中 wechat 的 `qrcode`
+- 挂载：`AuthorInfoCard.mount(target, config, { mode, base, assetBase, lang, dark, data })`
+- 数据：传 `data` 时自动解析 `@ref` / `link_ref` / `donate_ref`，旧版 config 直接可用
+- 资源：图标按 `assetBase + <icon>.png|.webp` 解析；头像与二维码走 `base`
+- 验收：交互与无障碍以 `specs/interactive-card.md` 为准，不要重写 UI
 
 ## 更新信息工作流
 
@@ -150,12 +131,13 @@ AuthorInfoCard.mount('#about-me-btn', config, {
 1. **不要只记在对话里**。明确告知：需写入 `data/*.json` 才能持久生效。
 2. 定位应改的文件：
    - 昵称/简介/邮箱/所在地/公司/头像 → `profile.json`
+   - 品牌 / 产品 / 域名 / 站点联系人 → `site.json`
    - 社交或主页链接 → `links.json`
    - 打赏/收款码 → `donate.json` + 必要时替换 `data/resources/` 图片
-   - 项目/作品 → `projects.json`
+   - 项目/作品 → `projects.json`（长描述改 `data/content/projects/*.md`）
    - 交互卡文案/微信号/循环账号/邮箱分段 → `card.json`
-   - 隐私政策 / 服务条款 → `legal.json`
-3. 给出修改后的完整 JSON 片段或直接编辑该文件（若你有写权限）。
+   - 隐私政策 / 服务条款 → `legal.json`（正文后续迁 `data/content/legal/`）
+3. 给出修改后的完整 JSON 片段或直接编辑该文件（若你有写权限）。在本仓库本地维护时，可用 `python scripts/serve.py` 启动 `webui/index.html` 编辑台：在预览画布上直接改文字 / 换图、原始 JSON 处理结构、保存后自动校验（dev-only，见 `webui/README.md`）。
 4. 同步更新 `last_updated`（`YYYY-MM-DD`）。
 5. 若同一 URL 曾在多文件出现，只保留权威处（链接 → `links.json`，打赏 → `donate.json`）。
 

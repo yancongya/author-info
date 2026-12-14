@@ -1,0 +1,64 @@
+{
+  "schema_version": "3.0",
+  "name": "author-info",
+  "version": "3.4.1",
+  "description": "Manifest for the author-info skill: datasets, per-dataset schemas, long-form content, specs, blueprints, components and preview views.",
+  "defaults": {
+    "lang": "zh",
+    "theme": "dark",
+    "site": "itycon"
+  },
+  "datasets": {
+    "profile": "data/profile.json",
+    "links": "data/links.json",
+    "projects": "data/projects.json",
+    "donate": "data/donate.json",
+    "site": "data/site.json",
+    "card": "data/card.json",
+    "legal": "data/legal.json"
+  },
+  "schemas": {
+    "common": "data/schemas/common.json",
+    "datasets": {
+      "profile": "data/schemas/profile.json",
+      "links": "data/schemas/links.json",
+      "projects": "data/schemas/projects.json",
+      "donate": "data/schemas/donate.json",
+      "site": "data/schemas/site.json",
+      "card": "data/schemas/card.json",
+      "legal": "data/schemas/legal.json"
+    }
+  },
+  "content": {
+    "bio": "data/content/bio.{lang}.md",
+    "projects": "data/content/projects/{id}.{lang}.md",
+    "legal": "data/content/legal/{doc}.{lang}.md"
+  },
+  "specs": {
+    "footer": "specs/footer.md",
+    "authorCard": "specs/author-card.md",
+    "interactiveCard": "specs/interactive-card.md",
+    "legalModals": "specs/legal-modals.md",
+    "readmeAuthor": "specs/readme-author.md",
+    "textCard": "specs/text-card.md",
+    "donateBlock": "specs/donate-block.md",
+    "components": "specs/components.md"
+  },
+  "blueprints": {
+    "footer": "blueprints/footer.md",
+    "authorCard": "blueprints/author-card.md",
+    "readmeAuthor": "blueprints/readme-author.md"
+  },
+  "components": {
+    "interactive-card": {
+      "entry": "components/interactive-card/interactive-card.js",
+      "style": "components/interactive-card/interactive-card.css",
+      "demo": "components/interactive-card/interactive-card.html",
+      "schema": "components/interactive-card/card.schema.json",
+      "spec": "specs/interactive-card.md"
+    }
+  },
+  "preview": {
+    "views": ["all", "interactive", "card", "footer", "text", "readme", "status", "lab"]
+  }
+}

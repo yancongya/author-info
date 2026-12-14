@@ -13,8 +13,18 @@
 6. 所在地（有值才显示）；
 7. 公司（有值才显示）；
 8. 链接列表，按 `priority`；
-9. 项目列表，按 `priority`；
-10. 打赏区块（仅 `enabled: true`）。
+9. 项目列表，按 `priority`（仅展示 `status !== "archived"`，有 `tags` 时可附简短标签）；
+10. 打赏区块（仅 `enabled: true`）；
+11. 开源协议与版权声明（读取 `legal.json` 的 `license_defaults`，或项目自身的 `LICENSE`）。
+
+## README 设计框架（推荐结构）
+
+当用户需要生成完整项目 README 的作者与尾部区块时，按以下 4 段式框架组织：
+
+1. **作者名片区（Author）**：头像 + 昵称 + `bio` + `skills` 标签（有则展示）+ `availability` 合作状态（有则展示）+ 邮箱/所在地。
+2. **社交与作品区（Links & Projects）**：社交链接按 `priority` 排列；代表作使用简洁列表或表格（项目名 + 一句话简介 + `tags`）。
+3. **支持作者（Donate）**：仅输出 `enabled: true` 的打赏方式，二维码两个并排，三个以上换行。
+4. **开源协议与免责（License & Disclaimer）**：声明开源协议（默认 `legal.json.license_defaults.spdx`）与版权归属；若为工具/脚本类项目，可附 `legal.json.disclaimer`。
 
 ## 规则
 

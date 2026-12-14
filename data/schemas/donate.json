@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yancongya/author-info/data/schemas/donate.json",
+  "title": "donate.json",
+  "description": "打赏 / 赞助方式。enabled 为 true 的项按 priority 输出；qrcode 相对 skill 根目录。",
+  "type": "object",
+  "required": ["methods"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "last_updated": { "type": "string" },
+    "note": { "type": "string" },
+    "methods": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enabled", "display_name"],
+        "properties": {
+          "enabled": { "$ref": "common.json#/$defs/enabled_flag" },
+          "priority": { "$ref": "common.json#/$defs/priority" },
+          "status": { "$ref": "common.json#/$defs/status" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "display_name": { "type": "string", "minLength": 1 },
+          "display_name_en": { "type": "string" },
+          "qrcode": {
+            "type": "string",
+            "description": "二维码图片路径（相对 skill 根目录），与 url 至少填一个"
+          },
+          "url": {
+            "type": "string",
+            "description": "打赏/赞助链接；禁止占位地址"
+          },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

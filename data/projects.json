@@ -1,56 +1,37 @@
 {
-  "schema_version": "2.0",
-  "last_updated": "2025-01-01",
-  "note": "代表作 / 项目列表。key 为 snake_case 英文。",
+  "schema_version": "3.0",
+  "last_updated": "2026-12-12",
+  "note": "代表作 / 项目索引。link_ref 指向 links.json 中的 URL；content 指向 data/content/projects/ 下的 Markdown 长描述（按语言加载）。项目独有 URL 仍可直接写 url。",
   "projects": {
     "ae_marketplace": {
-      "name": "AE脚本市场",
-      "name_en": "AE Script Marketplace",
-      "url": "https://aemarketplace.vercel.app/",
-      "description": {
-        "zh": "After Effects 脚本市场",
-        "en": "Marketplace for After Effects scripts"
-      },
-      "priority": 1
+      "link_ref": "ae_marketplace",
+      "content": "ae-marketplace",
+      "priority": 1,
+      "status": "active",
+      "tags": ["After Effects", "Marketplace", "Web"]
     },
     "rualive": {
-      "name": "RuaLive",
-      "name_en": "RuaLive",
-      "url": "https://rualive.itycon.cn/",
-      "description": {
-        "zh": "RuaLive 产品站点",
-        "en": "RuaLive product site"
-      },
+      "link_ref": "rualive",
+      "content": "rualive",
       "priority": 2
     },
     "kbar_cn": {
-      "name": "KBar中文站",
-      "name_en": "KBar (Chinese)",
-      "url": "https://kbar.itycon.cn/",
-      "description": {
-        "zh": "KBar 中文站点",
-        "en": "KBar Chinese documentation site"
-      },
+      "link_ref": "kbar_cn",
+      "content": "kbar-cn",
       "priority": 3
     },
     "ae_auto_tinify": {
       "name": "AE压缩图片",
       "name_en": "AE Auto Tinify",
       "url": "https://yancongya.github.io/auto_tinify/",
-      "description": {
-        "zh": "AE 在线压缩图片工具",
-        "en": "Online image compression tool for AE workflows"
-      },
+      "content": "ae-auto-tinify",
       "priority": 4
     },
     "psd_batch_processor": {
-      "name": "PSD批量处理器",
+      "name": "PSD批量处理",
       "name_en": "PSD Batch Processor",
       "url": "https://yancongya.github.io/PSD-Batch-Processor/",
-      "description": {
-        "zh": "PSD 批量处理工具",
-        "en": "Batch processing tool for PSD files"
-      },
+      "content": "psd-batch-processor",
       "priority": 5
     }
   }

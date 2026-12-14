@@ -1,0 +1,26 @@
+{
+  "schema_version": "3.0",
+  "last_updated": "2026-12-12",
+  "note": "站点 / 品牌 / 产品上下文。作者事实仍在 profile.json；交互卡与法律文案通过 @ref 读取本文件，避免重复。",
+  "site_id": "itycon",
+  "brand": {
+    "name": "itycon",
+    "name_en": "itycon",
+    "domain": "itycon.cn",
+    "url": "https://itycon.cn"
+  },
+  "product": {
+    "name": "BlendProof",
+    "name_en": "BlendProof"
+  },
+  "contact": {
+    "email": "tycon3@itycon.cn",
+    "wechat": "tycon3",
+    "legal": "admin@itycon.cn"
+  },
+  "tagline": {
+    "zh": "作者信息，一份 JSON 就够。",
+    "en": "Author info, one JSON away."
+  },
+  "stack": "author-info skill · JSON · specs"
+}

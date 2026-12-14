@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yancongya/author-info/data/schemas/common.json",
+  "title": "author-info shared schema definitions",
+  "description": "跨数据集复用的字段契约。各数据集 schema 通过 common.json#/$defs/<name> 引用，避免重复定义。",
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "i18n_text": {
+      "type": "object",
+      "required": ["zh"],
+      "properties": {
+        "zh": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "升序输出，1 最优先"
+    },
+    "enabled_flag": {
+      "type": "boolean",
+      "description": "false 时禁止输出该项"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "wip", "archived"]
+    }
+  }
+}

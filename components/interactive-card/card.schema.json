@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yancongya/author-info/components/interactive-card/card.schema.json",
+  "title": "AuthorInfoCard configuration",
+  "description": "交互作者卡的公开配置契约。既接受 v3（identity + @ref + link_ref/donate_ref），也接受旧版 owner_name/description/copy/cycle[].copy。",
+  "type": "object",
+  "$defs": {
+    "i18n_text": {
+      "type": "object",
+      "description": "按语言分段的文案；未知语言回退到 zh / en。",
+      "properties": {
+        "zh": { "type": "string" },
+        "en": { "type": "string" }
+      },
+      "additionalProperties": { "type": "string" },
+      "minProperties": 1
+    },
+    "localized": {
+      "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/i18n_text" }]
+    },
+    "ref_or_string": {
+      "type": "string",
+      "description": "普通字符串，或以 @ 开头的数据引用，例如 @site.contact.email。"
+    },
+    "cycle_item": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "icon": { "type": "string", "description": "图标名；按 <assetBase><icon>.png|.webp 解析。" },
+        "label": { "$ref": "#/$defs/localized" },
+        "display": { "type": "string", "description": "域名滚动位显示名" },
+        "copy": { "$ref": "#/$defs/ref_or_string", "description": "点击复制内容；可省略，由 link_ref / donate_ref 派生。" },
+        "link_ref": { "type": "string", "description": "指向 links.json 中 links 的 key。" },
+        "donate_ref": { "type": "string", "description": "指向 donate.json 中 methods 的 key。" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schema_version": { "type": "string" },
+    "last_updated": { "type": "string" },
+    "note": { "type": "string" },
+    "extends": { "type": "string", "description": "预留：基础配置引用，例如 @profile。" },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/$defs/ref_or_string" },
+        "description": { "$ref": "#/$defs/localized" },
+        "avatar": { "$ref": "#/$defs/ref_or_string" }
+      },
+      "additionalProperties": false
+    },
+    "owner_name": { "type": "string", "description": "旧版：卡片展示名。" },
+    "description": { "$ref": "#/$defs/localized", "description": "旧版：卡片简介。" },
+    "email_display": {
+      "type": "object",
+      "description": "邮箱装饰分段，用于下划线交互；不是真实邮箱来源。",
+      "properties": {
+        "local": { "type": "string" },
+        "domain_user": { "type": "string" },
+        "domain_suffix": { "type": "string" },
+        "scroll_names": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "copy": {
+      "type": "object",
+      "properties": {
+        "wechat_id": { "$ref": "#/$defs/ref_or_string" },
+        "email": { "$ref": "#/$defs/ref_or_string" },
+        "website": { "$ref": "#/$defs/ref_or_string" }
+      },
+      "additionalProperties": false
+    },
+    "avatar": { "$ref": "#/$defs/ref_or_string" },
+    "wechat_qrcode": { "$ref": "#/$defs/ref_or_string" },
+    "cycle": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/cycle_item" }
+    },
+    "labels": {
+      "type": "object",
+      "description": "悬浮标签。已知键：wechat / mail / link / copied / copy_failed。",
+      "additionalProperties": { "$ref": "#/$defs/localized" }
+    }
+  },
+  "additionalProperties": false
+}

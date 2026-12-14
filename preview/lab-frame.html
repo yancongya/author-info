@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>lab frame · 交互卡设备预览</title>
+  <link rel="stylesheet" href="../components/interactive-card/interactive-card.css" />
+  <style>
+    /* 本页只服务实验室 iframe，不属于组件 */
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      gap: 18px;
+      padding: 24px 12px 40px;
+      background: var(--frame-bg, #f6f4f0);
+      color: var(--frame-ink, #1c1b19);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body.is-dark-frame {
+      --frame-bg: #17161a;
+      --frame-ink: #eceae6;
+    }
+    .lab-trigger {
+      appearance: none;
+      width: 56px;
+      height: 56px;
+      padding: 5px;
+      border: 1px solid var(--frame-line, #ddd7cd);
+      background: var(--frame-panel, #fff);
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: filter 0.2s ease;
+    }
+    .lab-trigger:hover {
+      filter: brightness(1.08);
+    }
+    .lab-trigger:focus-visible {
+      outline: 2px solid var(--lab-accent, #6c5ce7);
+      outline-offset: 3px;
+    }
+    .lab-trigger img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 50%;
+      pointer-events: none;
+      display: block;
+    }
+    #host {
+      min-height: 40px;
+      display: grid;
+      place-items: center;
+    }
+    .lab-note {
+      position: fixed;
+      left: 8px;
+      bottom: 6px;
+      margin: 0;
+      font: 11px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace;
+      opacity: 0.7;
+      letter-spacing: 0.02em;
+    }
+    .lab-missing {
+      font-size: 13px;
+      color: #d1614b;
+      max-width: 260px;
+      text-align: center;
+    }
+
+    /* 实验室「动效关」：等价于 prefers-reduced-motion。
+       iframe 不加载控制台 styles.css，所以这里自带一份 */
+    html.lab-no-motion .aic-root,
+    html.lab-no-motion .aic-root *,
+    html.lab-no-motion .aic-root *::before,
+    html.lab-no-motion .aic-root *::after {
+      transition: none !important;
+      animation: none !important;
+      transition-delay: 0s !important;
+    }
+
+    html.lab-no-motion body {
+      transition: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- 默认不弹出：只放一个圆形静帧按钮，点击才展开卡片 -->
+  <button type="button" class="lab-trigger" id="lab-trigger" aria-label="关于作者">
+    <img src="../components/interactive-card/assets/book.png" alt="" width="44" height="44" draggable="false" />
+  </button>
+  <div id="host"><p class="lab-missing" id="lab-loading">加载中…</p></div>
+  <p class="lab-note" id="lab-note">—</p>
+
+  <script src="./lib/core.js"></script>
+  <script src="./lib/refs.js"></script>
+  <script src="./lib/content.js"></script>
+  <script src="./lib/texts.js"></script>
+  <script src="./lib/api.js"></script>
+  <script src="../components/interactive-card/interactive-card.js"></script>
+  <script src="./author-info-sdk.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var DEFAULTS = {
+        accent: "#6c5ce7",
+        theme: "dark",
+        w: 340,
+        h: 196,
+        force: false,
+        motion: true,
+        lang: "zh",
+      };
+
+      var state = Object.assign({}, DEFAULTS);
+      var cfg = null;
+      var dataset = null;
+      var instances = [];
+
+      // ---- 查询串 ↔ 状态 ----
+      function readQuery() {
+        var q = new URLSearchParams(location.search);
+        var accent = q.get("accent");
+        if (accent) {
+          var a = String(accent).trim().toLowerCase().replace(/^#/, "");
+          if (/^[0-9a-f]{6}$/.test(a)) state.accent = "#" + a;
+        }
+        if (q.get("theme")) state.theme = q.get("theme");
+        if (q.get("w")) state.w = parseInt(q.get("w"), 10) || DEFAULTS.w;
+        if (q.get("h")) state.h = parseInt(q.get("h"), 10) || DEFAULTS.h;
+        state.force = q.get("force") === "1";
+        if (q.get("motion") === "0") state.motion = false;
+        if (q.get("lang")) state.lang = q.get("lang") === "en" ? "en" : "zh";
+      }
+
+      // ---- 样式应用（不重建 DOM）----
+      function applyStyles() {
+        var a = String(state.accent || "").trim().toLowerCase().replace(/^#/, "");
+        state.accent = /^[0-9a-f]{6}$/.test(a) ? "#" + a : DEFAULTS.accent;
+
+        document.documentElement.style.setProperty("--lab-accent", state.accent);
+        var stage = state.stage === "light" || state.stage === "dark" ? state.stage : state.theme;
+        document.body.classList.toggle("is-dark-frame", stage === "dark");
+        document.body.classList.toggle("lab-no-motion", !state.motion);
+        document.documentElement.classList.toggle("lab-no-motion", !state.motion);
+
+        document.querySelectorAll(".aic-root").forEach(function (root) {
+          root.style.setProperty("--aic-primary", state.accent);
+          root.classList.toggle("is-dark", state.theme === "dark");
+          root.classList.toggle("is-light", state.theme === "light");
+          var card = root.querySelector(".aic-card");
+          if (!card) return;
+          if (state.force) {
+            card.style.setProperty("--aic-card-width", state.w + "px", "important");
+            card.style.setProperty("--aic-card-height", state.h + "px", "important");
+          } else {
+            card.style.removeProperty("--aic-card-width");
+            card.style.removeProperty("--aic-card-height");
+          }
+        });
+        updateNote();
+      }
+
+      function updateNote() {
+        // 只量「当前可见」的卡：弹层关闭时它仍在 DOM 里且被 scale(0.96)，量了会失真
+        var ov = document.querySelector(".aic-root-popover .aic-overlay");
+        var isOpen = !!(ov && ov.classList.contains("is-open"));
+        var card = isOpen
+          ? document.querySelector(".aic-card")
+          : document.querySelector(".aic-root-inline .aic-card");
+        var bp = window.innerWidth <= 480 ? "≤480 断点生效" : "默认断点";
+        var size = card
+          ? "卡片 " +
+            Math.round(card.getBoundingClientRect().width) +
+            "×" +
+            Math.round(card.getBoundingClientRect().height)
+          : "卡片未展开（点圆形按钮）";
+        document.getElementById("lab-note").textContent =
+          "视口 " + Math.round(window.innerWidth) + "px · " + size + " · " + bp + " · 强制尺寸 " + (state.force ? "开" : "关") + " · 动效 " + (state.motion ? "开" : "关");
+      }
+
+      // ---- 挂载：只挂 popover，默认不弹出；不常驻内联卡，避免同屏重复 ----
+      function mount() {
+        instances.forEach(function (i) {
+          try {
+            i.destroy();
+          } catch (e) {}
+        });
+        instances = [];
+
+        var trigger = document.getElementById("lab-trigger");
+        var host = document.getElementById("host");
+        if (host) host.innerHTML = "";
+
+        var common = {
+          base: "../",
+          assetBase: "../components/interactive-card/assets/",
+          lang: state.lang,
+          data: dataset,
+        };
+
+        instances.push(
+          window.AuthorInfoCard.mount(trigger, cfg, Object.assign({ mode: "popover" }, common))
+        );
+
+        // 弹层开合会改变「当前可见的卡」，盯着 overlay 的 class 刷新读数
+        var ov = document.querySelector(".aic-root-popover .aic-overlay");
+        if (ov && typeof MutationObserver !== "undefined") {
+          if (window.__labNoteObserver) window.__labNoteObserver.disconnect();
+          window.__labNoteObserver = new MutationObserver(function () {
+            // 等展开动画（0.3s）走完再量，否则读到的是中间帧
+            clearTimeout(window.__labNoteTimer);
+            window.__labNoteTimer = setTimeout(updateNote, 400);
+          });
+          window.__labNoteObserver.observe(ov, { attributes: true, attributeFilter: ["class"] });
+        }
+        applyStyles();
+      }
+
+      function update(patch) {
+        var needRemount = false;
+        if (patch.lang && patch.lang !== state.lang) needRemount = true;
+        Object.assign(state, patch || {});
+        if (needRemount && cfg) mount();
+        else applyStyles();
+      }
+
+      window.addEventListener("message", function (e) {
+        var d = e.data;
+        if (!d || d.type !== "lab") return;
+        update(d.state || {});
+      });
+
+      window.addEventListener("resize", updateNote);
+
+      // ---- 启动：走 SDK 的 manifest 加载与 @ref 解析 ----
+      readQuery();
+      window.AuthorInfo.ready({
+        dataBase: "../data/",
+        skillBase: "../",
+        assetBase: "../components/interactive-card/assets/",
+        lang: state.lang,
+      })
+        .then(function (api) {
+          cfg = api.cardConfig();
+          dataset = api.data();
+          var el = document.getElementById("lab-loading");
+          if (el) el.remove();
+          mount();
+          if (window.parent !== window) {
+            window.parent.postMessage({ type: "lab-ready" }, "*");
+          }
+        })
+        .catch(function (err) {
+          document.getElementById("host").innerHTML =
+            '<p class="lab-missing">配置加载失败：' + err.message + "（请用静态服务器打开）</p>";
+        });
+    })();
+  </script>
+</body>
+</html>

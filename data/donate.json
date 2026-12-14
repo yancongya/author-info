@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "last_updated": "2025-01-01",
+  "last_updated": "2026-12-07",
   "note": "只展示 enabled 为 true 的项；按 priority 升序输出。qrcode 路径相对于 skill 根目录。",
   "methods": {
     "alipay": {

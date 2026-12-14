@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yancongya/author-info/data/schemas/projects.json",
+  "title": "projects.json",
+  "description": "代表作 / 项目索引。link_ref 指向 links.json；content 指向 data/content/projects/<id>.<lang>.md；项目独有 URL 可直接写 url。",
+  "type": "object",
+  "required": ["projects"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "last_updated": { "type": "string" },
+    "note": { "type": "string" },
+    "projects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "name_en": { "type": "string" },
+          "url": { "type": "string", "minLength": 1 },
+          "link_ref": { "type": "string", "description": "指向 links.json 的 key；url/name 可省略" },
+          "content": { "type": "string", "description": "项目长描述 id；对应 data/content/projects/<id>.<lang>.md" },
+          "description": {
+            "oneOf": [
+              { "type": "string" },
+              { "$ref": "common.json#/$defs/i18n_text" }
+            ]
+          },
+          "priority": { "$ref": "common.json#/$defs/priority" },
+          "status": { "$ref": "common.json#/$defs/status" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

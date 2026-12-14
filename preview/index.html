@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ai-theme="dark" data-preview-design="a">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>author-info · 预览</title>
+    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="../components/interactive-card/interactive-card.css?v=3" />
+  </head>
+  <body class="theme-dark" data-preview-design="a">
+    <!-- 吸顶壳：品牌 / 语言主题 / 板块 Tab / 实验室开关 -->
+    <header class="site-header site-header--sticky">
+      <div class="site-header__inner">
+        <div class="site-header__bar">
+          <div class="site-header__brand">
+            <p class="site-header__eyebrow">author-info · dev only</p>
+            <h1 class="site-header__title">预览</h1>
+          </div>
+          <div class="preview-controls" role="toolbar" aria-label="预览控制">
+            <div class="seg" role="group" aria-label="语言">
+              <button type="button" class="seg__btn is-active" data-lang="zh" aria-pressed="true">中</button>
+              <button type="button" class="seg__btn" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+            <div class="seg" role="group" aria-label="主题">
+              <button type="button" class="seg__btn is-active" data-theme="dark" aria-pressed="true">深</button>
+              <button type="button" class="seg__btn" data-theme="light" aria-pressed="false">浅</button>
+            </div>
+            <div class="design-tabs" aria-label="设计版本">
+              <span class="design-tabs__label">设计</span>
+              <button type="button" class="design-tabs__btn is-active" data-design="a" aria-selected="true">A</button>
+              <!-- 预留：data-design="b" 等 -->
+            </div>
+            <button
+              type="button"
+              class="lab-toggle"
+              id="lab-toggle"
+              aria-expanded="false"
+              aria-controls="lab"
+              aria-label="实验室"
+              title="实验室：颜色 / 尺寸测试台"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none">
+                  <line x1="3.5" y1="8" x2="20.5" y2="8" />
+                  <line x1="3.5" y1="16" x2="20.5" y2="16" />
+                </g>
+                <circle cx="9" cy="8" r="2.6" fill="currentColor" />
+                <circle cx="15" cy="16" r="2.6" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <div class="wb-shell">
+      <aside class="wb-sidebar" aria-label="工作台导航">
+        <div class="wb-sidebar__group">
+          <p class="wb-sidebar__heading">视图 / Views</p>
+          <nav class="preview-tabs" aria-label="板块">
+            <button type="button" class="preview-tabs__btn is-active" data-tab="all" aria-selected="true">总览</button>
+            <button type="button" class="preview-tabs__btn" data-tab="interactive" aria-selected="false">交互卡</button>
+            <button type="button" class="preview-tabs__btn" data-tab="card" aria-selected="false">资料档案</button>
+            <button type="button" class="preview-tabs__btn" data-tab="footer" aria-selected="false">站点页脚</button>
+            <button type="button" class="preview-tabs__btn" data-tab="text" aria-selected="false">文本</button>
+            <button type="button" class="preview-tabs__btn" data-tab="readme" aria-selected="false">README</button>
+            <button type="button" class="preview-tabs__btn preview-tabs__btn--meta" data-tab="status" aria-selected="false">状态</button>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="wb-main">
+        <!-- 实验室：颜色 / 尺寸 / 动效测试台 -->
+    <section class="lab" id="lab" aria-labelledby="lab-title" hidden>
+      <div class="lab__head">
+        <div>
+          <h2 id="lab-title">实验室</h2>
+          <p class="lab__desc">
+            改颜色与尺寸，实时看组件表现。设备宽度用 iframe 模拟真实视口，
+            <code>@media</code> 断点会正常触发；配置写进地址栏，可直接分享复现。
+          </p>
+        </div>
+        <div class="lab__actions">
+          <button type="button" class="lab-btn" id="lab-copy">复制配置链接</button>
+          <button type="button" class="lab-btn lab-btn--ghost" id="lab-reset">重置</button>
+        </div>
+      </div>
+
+      <div class="lab__grid">
+        <fieldset class="lab__group">
+          <legend>强调色</legend>
+          <label class="lab__field lab__field--free">
+            <span>取色</span>
+            <input type="color" id="lab-color" value="#6c5ce7" />
+            <output id="lab-color-out" for="lab-color">#6c5ce7</output>
+          </label>
+          <p class="lab__note">自由取色，无预设约束；同时作用于控制台与组件的 <code>--aic-primary</code>。</p>
+        </fieldset>
+
+        <fieldset class="lab__group">
+          <legend>卡片主题</legend>
+          <div class="seg seg--block" role="group" aria-label="卡片主题">
+            <button type="button" class="seg__btn" data-card-theme="light" aria-pressed="false">浅</button>
+            <button type="button" class="seg__btn is-active" data-card-theme="dark" aria-pressed="true">深</button>
+            <button type="button" class="seg__btn" data-card-theme="auto" aria-pressed="false" title="跟随系统">自动</button>
+          </div>
+          <p class="lab__note">控制顶部的「深 / 浅」只换控制台自身；这里单独控制组件卡片。</p>
+        </fieldset>
+
+        <fieldset class="lab__group">
+          <legend>设备宽度</legend>
+          <div class="seg seg--block seg--wrap" role="group" aria-label="设备宽度">
+            <button type="button" class="seg__btn" data-device="320" aria-pressed="false">320</button>
+            <button type="button" class="seg__btn" data-device="375" aria-pressed="false">375</button>
+            <button type="button" class="seg__btn" data-device="414" aria-pressed="false">414</button>
+            <button type="button" class="seg__btn" data-device="768" aria-pressed="false">768</button>
+            <button type="button" class="seg__btn" data-device="1024" aria-pressed="false">1024</button>
+            <button type="button" class="seg__btn is-active" data-device="auto" aria-pressed="true">自适应</button>
+          </div>
+          <p class="lab__note">iframe 视口随宽度变化，480px 断点会真实触发。</p>
+        </fieldset>
+
+        <fieldset class="lab__group">
+          <legend>卡片尺寸</legend>
+          <label class="lab__range">
+            <span>宽</span>
+            <input type="range" id="lab-w" min="240" max="520" step="4" value="340" />
+            <output id="lab-w-out" for="lab-w">340px</output>
+          </label>
+          <label class="lab__range">
+            <span>高</span>
+            <input type="range" id="lab-h" min="150" max="340" step="2" value="196" />
+            <output id="lab-h-out" for="lab-h">196px</output>
+          </label>
+          <label class="lab__check">
+            <input type="checkbox" id="lab-force" />
+            <span>强制尺寸（覆盖组件自适应与断点）</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="lab__group">
+          <legend>动效</legend>
+          <div class="seg seg--block" role="group" aria-label="动效">
+            <button type="button" class="seg__btn is-active" data-motion="on" aria-pressed="true">开</button>
+            <button type="button" class="seg__btn" data-motion="off" aria-pressed="false">关</button>
+          </div>
+          <p class="lab__note">「关」等价于 <code>prefers-reduced-motion: reduce</code>，用来验收减弱动效分支。</p>
+        </fieldset>
+      </div>
+
+      <!-- 设备框：iframe 视口即真实视口 -->
+      <div class="lab__stage">
+        <div class="lab__ruler" id="lab-ruler" aria-hidden="true">自适应</div>
+        <div class="lab__viewport" id="lab-viewport">
+          <iframe
+            id="lab-frame"
+            class="lab__iframe"
+            title="交互卡设备预览"
+            src="lab-frame.html"
+            loading="lazy"
+          ></iframe>
+        </div>
+        <p class="lab__readout"><code id="lab-readout">—</code></p>
+      </div>
+    </section>
+
+    <main class="layout" id="preview-root">
+      <section class="panel" data-tab-panel="status" aria-labelledby="status-title">
+        <h2 id="status-title">数据状态<span class="tag">dataStatus</span></h2>
+        <div data-ai-slot="status"></div>
+        <p id="data-error" class="error" hidden></p>
+      </section>
+
+      <section class="panel" data-tab-panel="interactive" aria-labelledby="interactive-title">
+        <h2 id="interactive-title">导航栏交互作者卡 <span class="tag">interactivePreview</span></h2>
+        <p class="hint">独立组件：悬停展开、邮箱分段、图标复制、书本循环社交。改尺寸看这里。</p>
+        <div class="lab-frame" data-lab-frame>
+          <div data-ai-slot="interactive"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-tab-panel="card" aria-labelledby="card-title">
+        <h2 id="card-title">完整作者卡片 · 资料档案 <span class="tag">authorCard</span></h2>
+        <p class="hint">信息全集：身份表 + 链接 + 代表作 + 打赏。适合 About / Profile。</p>
+        <div class="lab-frame" data-lab-frame>
+          <div data-ai-slot="card" class="author-card-host"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-tab-panel="footer" aria-labelledby="contact-title">
+        <h2 id="contact-title">落地页联系模块 · 站点页脚 <span class="tag">landingFooter</span></h2>
+        <p class="hint">标准页脚：品牌栏 + 探索 / 法律与联系 + 版权条（含法律弹窗）。</p>
+        <div data-ai-slot="footer" class="landing-mount"></div>
+      </section>
+
+      <section class="panel" data-tab-panel="text" aria-labelledby="text-title">
+        <h2 id="text-title">纯文本名片 <span class="tag">textCard</span></h2>
+        <div data-ai-slot="text"></div>
+      </section>
+
+      <section class="panel" data-tab-panel="readme" aria-labelledby="readme-title">
+        <h2 id="readme-title">README 作者区（Markdown 源） <span class="tag">readmeAuthor</span></h2>
+        <div data-ai-slot="readme" id="readme-source"></div>
+        <button type="button" id="copy-readme" class="btn">复制 Markdown</button>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>本地预览工具，不是输出模板，也不随 skill 分发。路径相对 skill 根目录解析；组件逻辑在 preview/lib/ 与 preview/parts/。</p>
+    </footer>
+      </div>
+    </div>
+
+    <!-- SDK 分层：core / refs / content / texts / api，最后才是入口与 parts -->
+    <script src="./lib/core.js?v=2"></script>
+    <script src="./lib/refs.js?v=2"></script>
+    <script src="./lib/content.js?v=2"></script>
+    <script src="./lib/texts.js?v=2"></script>
+    <script src="./lib/api.js?v=2"></script>
+
+    <!-- 组件（可按需裁剪）；?v= 用于穿透浏览器缓存，改资源后 +1 -->
+    <script src="./parts/legal-modals.js?v=3"></script>
+    <script src="./parts/author-card.js?v=3"></script>
+    <script src="./parts/landing-footer.js?v=3"></script>
+    <script src="./parts/text-card.js?v=3"></script>
+    <script src="./parts/readme-author.js?v=3"></script>
+    <script src="./parts/data-status.js?v=4"></script>
+    <script src="./parts/interactive-preview.js?v=8"></script>
+    <script src="../components/interactive-card/interactive-card.js?v=3"></script>
+    <script src="./author-info-sdk.js?v=5"></script>
+    <script src="./lab.js?v=3"></script>
+    <script src="./app.js?v=4"></script>
+  </body>
+</html>
